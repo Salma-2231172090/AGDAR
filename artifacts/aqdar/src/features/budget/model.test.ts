@@ -93,6 +93,35 @@ test('uses exact agreed percentage boundaries and marks nonpositive balances red
   assert.equal(rateRemainingPercent(-1), 'red');
 });
 
+test('applies each boundary to a complete installment calculation', () => {
+  const budget = { ...emptyBudgetData(), monthlySalaryFils: 1_000_000 };
+  const assess = (monthlyAmountFils: number) =>
+    assessNewInstallment(budget, { monthlyAmountFils, termMonths: 3 });
+
+  const comfortable = assess(600_000);
+  assert.equal(comfortable.metrics?.remainingPercent, 40);
+  assert.equal(comfortable.rating, 'green');
+
+  const attention = assess(800_000);
+  assert.equal(attention.metrics?.remainingPercent, 20);
+  assert.equal(attention.rating, 'yellow');
+
+  const belowAttention = assess(800_010);
+  assert.equal(belowAttention.metrics?.remainingPercent, 19.999);
+  assert.equal(belowAttention.rating, 'red');
+
+  const zeroBalance = assess(1_000_000);
+  assert.equal(zeroBalance.metrics?.remainingAfterNewInstallmentFils, 0);
+  assert.equal(zeroBalance.metrics?.remainingPercent, 0);
+  assert.equal(zeroBalance.rating, 'red');
+  assert.ok(zeroBalance.reasons.includes('remaining_non_positive'));
+
+  const negativeBalance = assess(1_001_000);
+  assert.equal(negativeBalance.metrics?.remainingAfterNewInstallmentFils, -1_000);
+  assert.equal(negativeBalance.rating, 'red');
+  assert.ok(negativeBalance.reasons.includes('remaining_non_positive'));
+});
+
 test('does not calculate a rating for a zero salary', () => {
   const assessment = assessNewInstallment(
     { ...emptyBudgetData(), monthlySalaryFils: 0 },
@@ -101,6 +130,17 @@ test('does not calculate a rating for a zero salary', () => {
   assert.equal(assessment.metrics, null);
   assert.equal(assessment.rating, null);
   assert.deepEqual(assessment.reasons, ['salary_invalid']);
+});
+
+test('does not calculate a rating for a missing salary', () => {
+  const assessment = assessNewInstallment(emptyBudgetData(), {
+    monthlyAmountFils: 100_000,
+    termMonths: 6,
+  });
+
+  assert.equal(assessment.metrics, null);
+  assert.equal(assessment.rating, null);
+  assert.deepEqual(assessment.reasons, ['salary_missing']);
 });
 
 test('forecast rejects impossible durations', () => {
