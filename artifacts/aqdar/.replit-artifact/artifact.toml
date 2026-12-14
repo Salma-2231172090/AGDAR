@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "أقدر؟"
+description = "أداة عربية تساعد الموظفين الجدد في الكويت على فهم أثر مصاريفهم وأقساطهم الحالية والجديدة على دخلهم الشهري."
+version = "1.0.0"
+id = "artifacts/aqdar"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23069
+
+[services.development]
+run = "pnpm --filter @workspace/aqdar run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/aqdar", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/aqdar/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23069"
+BASE_PATH = "/"
