@@ -397,3 +397,69 @@
   .row-actions { gap: 8px; }
   .data-table th, .data-table td { padding-inline: 9px; }
 }
+
+/* Aqdar refinement: figures lead, supporting text stays readable, and mobile
+   forecast rows become compact Arabic-first ledger entries rather than a wide table. */
+.summary-strip { margin-top: 18px; }
+.summary-remaining { position: relative; }
+.summary-remaining::before { content: ''; position: absolute; inset-inline-start: 0; top: 18px; bottom: 18px; width: 3px; background: var(--coral); }
+.summary-strip strong { font-size: 20px; }
+.field-hint { color: #6d6877; font-size: 12px; line-height: 1.7; }
+.form-success { margin: 3px 0 0; padding: 10px 12px; border-inline-start: 3px solid #718a73; background: rgba(200,217,201,.35); color: #405b48; font-size: 13px; line-height: 1.7; }
+.form-error { padding: 9px 11px; background: rgba(217,120,92,.1); line-height: 1.7; }
+.text-button, .text-link { min-height: 32px; display: inline-flex; align-items: center; }
+.danger-text { color: #8b5147; }
+.delete-confirmation { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 14px; margin-top: 8px; padding: 11px 12px; border-inline-start: 3px solid #c77a68; background: rgba(217,120,92,.08); color: var(--ink); font-size: 13px; line-height: 1.7; }
+.delete-confirmation .row-actions { margin: 0; padding: 0; border: 0; }
+.danger-confirm { border: 1px solid #e1bdb2; color: #874c42; background: #f4e3dd; }
+.danger-confirm:hover { background: #eed5cc; }
+.button-primary:focus-visible, .button-quiet:focus-visible, .text-button:focus-visible, .text-link:focus-visible, .nav-link:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 3px;
+}
+.calculation-panel { scroll-margin-top: 22px; }
+.rating-summary { padding: 20px; border-inline-start: 4px solid #9aaf99; gap: 13px; }
+.rating-summary > strong { font-size: clamp(27px, 4vw, 38px); margin-inline-start: auto; }
+.rating-summary > span:last-child { flex-basis: 100%; font-size: 13px; }
+.rating-summary.rating-yellow { border-inline-start-color: #c9a86b; }
+.rating-summary.rating-red { border-inline-start-color: #c77a68; }
+.rating-badge { min-height: 30px; }
+.metric-row { min-height: 49px; font-size: 14px; }
+.metric-row strong { font-size: 14px; }
+.reason-block p, .rating-disclaimer, .option-explanation, .option-correction { font-size: 13px; }
+.option-rating { padding: 16px 12px 12px; margin-top: 10px; background: rgba(232,238,230,.55); border-top: 1px solid #dce4db; }
+.option-rating > strong { font-size: 25px; }
+.option-payment { font-size: 13px; }
+.option-payment strong { font-size: 14px; }
+.rating-explanation { font-size: 12px; }
+.result-outdated { margin: 0 0 15px; padding: 10px 12px; border-inline-start: 3px solid #c9a86b; background: rgba(243,235,217,.6); }
+.forecast-cards { display: none; }
+.forecast-card h3 { margin: 0 0 10px; color: var(--ink); font-size: 17px; font-weight: 600; }
+.forecast-card > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; border-top: 1px solid #e7e2d8; }
+.forecast-card > div > span { color: #625d6c; font-size: 13px; }
+.forecast-card > div > strong { color: var(--ink); font-size: 14px; font-weight: 600; text-align: left; }
+.forecast-card .forecast-card-remaining { margin-inline: -3px; padding-inline: 3px; background: rgba(200,217,201,.28); }
+.forecast-card-rating { justify-content: flex-start !important; }
+.forecast-card-rating .rating-badge { margin-inline-start: auto; }
+.forecast-card .rating-explanation { margin: 0 0 5px; max-width: none; }
+@media (max-width: 700px) {
+  .forecast-table-wrap { overflow: visible; }
+  .data-table { display: none; }
+  .forecast-cards { display: grid; gap: 12px; }
+  .forecast-card { padding: 15px 14px 12px; background: #fffdf8; border: 1px solid #e2ddd2; border-radius: 3px 3px 3px 13px; }
+}
+@media (max-width: 520px) {
+  .summary-strip { margin-top: 12px; margin-bottom: 22px; }
+  .summary-strip > div { min-height: 78px; padding: 13px 10px; gap: 6px; }
+  .summary-label { font-size: 12px; line-height: 1.5; }
+  .summary-strip strong { font-size: clamp(14px, 4vw, 17px); }
+  .delete-confirmation { align-items: flex-start; }
+  .delete-confirmation .row-actions { width: 100%; justify-content: flex-start; }
+  .home-hero { padding-top: 24px; }
+  .home-hero .hero-copy { padding-block: 0; }
+  .home-hero .hero-art { height: 300px; }
+  .rating-summary { align-items: flex-start; }
+  .rating-summary > strong { margin-inline-start: auto; }
+  .rating-summary > span:last-child { font-size: 12px; }
+  .panel-heading p, .panel > p, .empty-state small { font-size: 13px; }
+}
