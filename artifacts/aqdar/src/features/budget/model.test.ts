@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  activeInstallmentsForMonth,
+  assessNewInstallment,
+  calculateMonthlyForecast,
+  emptyBudgetData,
+  parseKwdToFils,
+  rateRemainingPercent,
+  type CurrentInstallment,
+} from './model';
+
+const installment = (
+  id: string,
+  monthlyAmountFils: number,
+  finalPaymentDate: string,
+): CurrentInstallment => ({
+  id,
+  name: `التزام ${id}`,
+  kind: 'other',
+  monthlyAmountFils,
+  finalPaymentDate,
+});
+
+test('parses KWD amounts to fils and rejects invalid precision', () => {
+  assert.equal(parseKwdToFils('12.345'), 12_345);
+  assert.equal(parseKwdToFils('1,250.5'), 1_250_500);
+  assert.equal(parseKwdToFils('1.2345'), null);
+  assert.equal(parseKwdToFils('-1'), null);
+  assert.equal(parseKwdToFils(''), null);
+});
+
+test('includes an installment in its final payment month only', () => {
+  const installments = [installment('car', 125_000, '2027-02-15')];
+  assert.equal(activeInstallmentsForMonth(installments, '2027-02'), 125_000);
+  assert.equal(activeInstallmentsForMonth(installments, '2027-03'), 0);
+});
+
+test('forecast reflects installments expiring during the new term', () => {
+  const budget = {
+    ...emptyBudgetData(),
+    monthlySalaryFils: 1_000_000,
+    expenses: [{ id: 'rent', name: 'سكن', monthlyAmountFils: 200_000 }],
+    installments: [installment('car', 100_000, '2027-02-15')],
+  };
+  const rows = calculateMonthlyForecast(
+    budget,
+    { monthlyAmountFils: 50_000, termMonths: 3 },
+    new Date(2027, 0, 20),
+  );
+
+  assert.deepEqual(
+    rows.map((row) => row.remainingFils),
+    [650_000, 650_000, 750_000],
+  );
+});
+
+test('assessment explains the exact balance and applies the agreed color rule', () => {
+  const budget = {
+    ...emptyBudgetData(),
+    monthlySalaryFils: 1_000_000,
+    expenses: [{ id: 'food', name: 'أساسيات', monthlyAmountFils: 250_000 }],
+    installments: [installment('car', 100_000, '2027-12-31')],
+  };
+  const assessment = assessNewInstallment(budget, {
+    monthlyAmountFils: 200_000,
+    termMonths: 12,
+  });
+
+  assert.equal(assessment.metrics?.remainingBeforeNewInstallmentFils, 650_000);
+  assert.equal(assessment.metrics?.remainingAfterNewInstallmentFils, 450_000);
+  assert.equal(assessment.metrics?.remainingPercent, 45);
+  assert.equal(assessment.rating, 'green');
+});
+
+test('assessment supports an injected rule without hard-coded thresholds', () => {
+  const budget = { ...emptyBudgetData(), monthlySalaryFils: 500_000 };
+  const assessment = assessNewInstallment(
+    budget,
+    { monthlyAmountFils: 200_000, termMonths: 6 },
+    (metrics) => (metrics.remainingAfterNewInstallmentFils >= 400_000 ? 'green' : 'yellow'),
+  );
+
+  assert.equal(assessment.rating, 'yellow');
+});
+
+test('uses exact agreed percentage boundaries and marks nonpositive balances red', () => {
+  assert.equal(rateRemainingPercent(40), 'green');
+  assert.equal(rateRemainingPercent(39.999), 'yellow');
+  assert.equal(rateRemainingPercent(20), 'yellow');
+  assert.equal(rateRemainingPercent(19.999), 'red');
+  assert.equal(rateRemainingPercent(0), 'red');
+  assert.equal(rateRemainingPercent(-1), 'red');
+});
+
+test('does not calculate a rating for a zero salary', () => {
+  const assessment = assessNewInstallment(
+    { ...emptyBudgetData(), monthlySalaryFils: 0 },
+    { monthlyAmountFils: 100_000, termMonths: 6 },
+  );
+  assert.equal(assessment.metrics, null);
+  assert.equal(assessment.rating, null);
+  assert.deepEqual(assessment.reasons, ['salary_invalid']);
+});
+
+test('forecast rejects impossible durations', () => {
+  assert.throws(
+    () =>
+      calculateMonthlyForecast(
+        { ...emptyBudgetData(), monthlySalaryFils: 500_000 },
+        { monthlyAmountFils: 20_000, termMonths: 0 },
+      ),
+    RangeError,
+  );
+});
