@@ -4,9 +4,9 @@ import { assessNewInstallment, calculateMonthlyForecast, formatKwd, formatPercen
 import { useBudgetSession } from '@/features/budget/BudgetSession';
 
 const links = [
-  ['/', 'الصورة الشهرية'],
-  ['/installments', 'التزاماتي'],
-  ['/new-installment', 'قسط جديد'],
+  ['/', 'الرئيسية'],
+  ['/installments', 'أقساطي'],
+  ['/new-installment', 'فحص قسط جديد'],
   ['/forecast', 'التوقع الشهري'],
   ['/what-if', 'مقارنة الخيارات'],
 ];
@@ -33,6 +33,20 @@ function Shell({ children, title, kicker, showHeading = true }: { children: Reac
 
 function Money({ fils, testId }: { fils: number; testId?: string }) {
   return <span className="money" dir="rtl" data-testid={testId}>{formatKwd(fils)}</span>;
+}
+
+function installmentHorizon(date: string) {
+  const today = new Date();
+  const finalDate = new Date(`${date}T00:00:00`);
+  if (!Number.isFinite(finalDate.getTime())) return '';
+  const monthDifference = (finalDate.getFullYear() - today.getFullYear()) * 12 + finalDate.getMonth() - today.getMonth();
+  if (monthDifference < 0) return 'انتهى';
+  if (monthDifference === 0) return 'آخر دفعة هذا الشهر';
+  const months = monthDifference + 1;
+  const localizedMonths = new Intl.NumberFormat('ar-KW').format(months);
+  if (months === 2) return 'شهران متبقيان';
+  if (months <= 10) return `${localizedMonths} أشهر متبقية`;
+  return `${localizedMonths} شهرًا متبقيًا`;
 }
 
 function MoneyInput({ label, value, onChange, testId, required = true }: { label: string; value: string; onChange: (value: string) => void; testId: string; required?: boolean }) {
@@ -72,27 +86,27 @@ export function HomePage() {
     setExpenseSaved(true);
   }
   function editExpense(item: Expense) { setEditing(item); setExpenseSaved(false); setExpenseName(item.name); setExpenseAmount(String(item.monthlyAmountFils / 1000)); }
-  return <Shell title="راتبك له أكثر من وجه." kicker="صورة الشهر · 01" showHeading={false}>
-    <section className="summary-strip" aria-label="ملخص الوضع المالي"><div><span className="summary-label">الدخل الشهري</span><strong data-testid="text-summary-salary">{budget.monthlySalaryFils === null ? 'أدخل راتبك' : <Money fils={budget.monthlySalaryFils} />}</strong></div><div><span className="summary-label">المصاريف الأساسية</span><strong data-testid="text-summary-expenses"><Money fils={expensesTotal} /></strong></div><div><span className="summary-label">الالتزامات الحالية</span><strong data-testid="text-summary-commitments"><Money fils={currentTotal} /></strong></div><div className="summary-remaining"><span className="summary-label">المتبقي الفعلي</span><strong data-testid="text-summary-remaining">{budget.monthlySalaryFils === null ? '—' : <Money fils={remaining} />}</strong></div></section>
+  return <Shell title="راتبك له أكثر من وجه." kicker="صورة الشهر · ٠١" showHeading={false}>
+     <section className="summary-strip" aria-label="ملخص الوضع المالي"><div><span className="summary-label">الدخل الشهري</span><strong data-testid="text-summary-salary">{budget.monthlySalaryFils === null ? 'أدخل راتبك' : <Money fils={budget.monthlySalaryFils} />}</strong></div><div><span className="summary-label">المصاريف الأساسية</span><strong data-testid="text-summary-expenses">{budget.expenses.length ? <Money fils={expensesTotal} /> : 'لم تُضف بعد'}</strong></div><div><span className="summary-label">الالتزامات الحالية</span><strong data-testid="text-summary-commitments">{budget.installments.length ? <Money fils={currentTotal} /> : 'لم تُضف بعد'}</strong></div><div className="summary-remaining"><span className="summary-label">المتبقي الفعلي</span><strong data-testid="text-summary-remaining">{budget.monthlySalaryFils === null ? '—' : <Money fils={remaining} />}</strong></div></section>
     <section className="hero home-hero" aria-label="عن أقدر">
-      <div className="hero-copy"><div className="eyebrow">على قدّ يومك، وعلى قدّ دخلك</div>
+      <div className="hero-copy"><div className="eyebrow">قبل لا تلتزم، اعرف إذا تقدر.</div>
         <h1>راتبك له <span className="highlight">أكثر من وجه.</span><br />خلّك عارفهم.</h1>
         <p className="hero-description">أول راتب يفتح لك أبواب وايد. «أقدر؟» يساعدك تشوف مصاريفك والتزاماتك مثل ما هي، عشان تكون قراراتك أقرب لواقعك.</p>
         <p className="hero-description home-support">ابدأ بالأرقام اللي تعرفها. ما في حكم ولا وعد بنتيجة، بس مساحة أوضح لميزانيتك.</p>
-          <div className="hero-actions"><a className="main-cta" href="#budget-inputs" data-testid="link-start-guide"><span>خلّنا نبدأ بهدوء</span><span className="cta-arrow" aria-hidden="true">←</span></a><span className="microcopy">خطوة بسيطة لفهم أوضح</span></div>
+          <div className="hero-actions"><Link className="main-cta" href="/new-installment" data-testid="link-check-new-installment"><span>افحص قسط جديد</span><span className="cta-arrow" aria-hidden="true">←</span></Link><a className="secondary-cta" href="#budget-inputs" data-testid="link-start-guide"><span>ابدأ بإدخال أرقامك</span><span className="cta-arrow" aria-hidden="true">↓</span></a></div>
       </div>
-      <div className="hero-art" aria-hidden="true"><div className="art-orbit" /><div className="art-sun" /><div className="art-shape" /><div className="art-index">MONTHLY NOTES · 01</div>
+      <div className="hero-art" aria-hidden="true"><div className="art-orbit" /><div className="art-sun" /><div className="art-shape" /><div className="art-index">ملخص الشهر · ٠١</div>
         <div className="floating-note">مو كل اللي ينزل بالحساب<br />يكون متاح للصرف.</div>
-        <div className="ledger-card"><div className="ledger-top"><span className="ledger-label">ملاحظات الشهر</span><span className="ledger-month">KUWAIT · KD</span></div><div className="ledger-title">خلّ الصورة تبين</div>
-          <div className="ledger-row"><span>الدخل الشهري</span><span className="ledger-amount">{budget.monthlySalaryFils === null ? 'د.ك ـــــ' : formatKwd(budget.monthlySalaryFils)}</span></div>
-            <div className="ledger-row"><span>مصاريف أساسية</span><span className="ledger-amount">{formatKwd(expensesTotal)}</span></div>
-          <div className="ledger-row"><span>أقساط قائمة</span><span className="ledger-amount">{formatKwd(currentTotal)}</span></div>
-          <div className="ledger-bottom">كل شهر له ظروفه. ابدأ من أرقامك أنت.</div>
+        <div className="ledger-card"><div className="ledger-top"><span className="ledger-label">ملاحظات الشهر</span><span className="ledger-month">الكويت · د.ك</span></div><div className="ledger-title">خلّ الصورة تبين</div>
+          <div className="ledger-row"><span>الدخل الشهري</span><span className="ledger-amount">{budget.monthlySalaryFils === null ? '—' : formatKwd(budget.monthlySalaryFils)}</span></div>
+            <div className="ledger-row"><span>مصاريف أساسية</span><span className="ledger-amount">{budget.expenses.length ? formatKwd(expensesTotal) : '—'}</span></div>
+          <div className="ledger-row"><span>أقساط قائمة</span><span className="ledger-amount">{budget.installments.length ? formatKwd(currentTotal) : '—'}</span></div>
+          <div className="ledger-bottom">{budget.monthlySalaryFils === null && budget.expenses.length === 0 && budget.installments.length === 0 ? 'لا توجد أرقام جاهزة هنا. ابدأ بما تعرفه أنت.' : 'كل شهر له ظروفه. ابدأ من أرقامك أنت.'}</div>
         </div>
       </div>
     </section>
     <section className="workspace-grid" id="budget-inputs">
-      <div className="panel salary-panel"><div className="panel-heading"><span className="panel-index">الداخل · 01</span><h2>الدخل الشهري</h2><p>المبلغ اللي ينزل لك بالشهر بعد الاستقطاعات الثابتة.</p></div>
+      <div className="panel salary-panel"><div className="panel-heading"><span className="panel-index">الداخل · ٠١</span><h2>الدخل الشهري</h2><p>المبلغ اللي ينزل لك بالشهر بعد الاستقطاعات الثابتة.</p></div>
         <form className="inline-form" noValidate onSubmit={(event) => { event.preventDefault(); const amount = parseKwdToFils(salaryText); if (amount === null || amount <= 0) { setSalaryError('أدخل راتبًا صحيحًا أكبر من صفر حتى يمكن حساب النسبة.'); setSalarySaved(false); return; } budget.setMonthlySalary(amount); setSalaryError(''); setSalarySaved(true); }}>
           <MoneyInput label="الراتب الشهري" value={salaryText} onChange={(value) => { setSalaryText(value); setSalaryError(''); setSalarySaved(false); }} testId="input-monthly-salary" />
           <button className="button-primary" type="submit" data-testid="button-save-salary">حفظ الراتب</button>
@@ -100,7 +114,7 @@ export function HomePage() {
         {salaryError && <p className="form-error" role="alert" data-testid="text-salary-error">{salaryError}</p>}
         {salarySaved && <p className="form-success" role="status" data-testid="status-salary-saved">تم حفظ الراتب لهذه الجلسة.</p>}
       </div>
-      <div className="panel expenses-panel"><div className="panel-heading"><span className="panel-index">الخارج · 02</span><h2>مصاريفك الأساسية</h2><p>أضف المصاريف الشهرية الضرورية واحسبها ضمن الصورة.</p></div>
+      <div className="panel expenses-panel"><div className="panel-heading"><span className="panel-index">الخارج · ٠٢</span><h2>مصاريفك الأساسية</h2><p>أضف المصاريف الشهرية الضرورية واحسبها ضمن الصورة.</p></div>
         <form className="expense-form" onSubmit={saveExpense}>
           <label className="field"><span>اسم المصروف</span><input value={expenseName} onChange={(event) => { setExpenseName(event.target.value); setExpenseError(''); setExpenseSaved(false); }} placeholder="مثال: السكن" data-testid="input-expense-name" /></label>
           <MoneyInput label="المبلغ الشهري" value={expenseAmount} onChange={(value) => { setExpenseAmount(value); setExpenseError(''); setExpenseSaved(false); }} testId="input-expense-amount" />
@@ -114,9 +128,9 @@ export function HomePage() {
       <div className="panel commitments-teaser"><span className="panel-index">التزاماتك · 03</span><h2>تذكّر التزاماتك</h2><p>الأقساط والدفعات القائمة تغيّر المتاح لك كل شهر.</p><Link className="text-link" href="/installments" data-testid="link-manage-installments">إدارة الالتزامات <span aria-hidden="true">←</span></Link></div>
       <aside className="quiet-note">«أقدر؟» للتوعية وفهم الصورة المالية الشخصية فقط. لا يقدّم توصية ائتمانية، ولا يضمن قبول طلب أو نتيجة مالية.</aside>
     </section>
-    <section className="intro-band"><div className="page-shell intro-inner"><div><div className="section-kicker">A LITTLE CLARITY</div><h2>مو مطلوب منك تعرف كل شي من أول يوم.</h2></div><p>بس لما تعرف شنو يدخل، وشنو يطلع، وشنو مرتبط عليك كل شهر، تصير الصورة أهدى. «أقدر؟» مساحة شخصية للتوعية المالية، مو دعوة للاقتراض ولا وعد بنتيجة معيّنة.</p></div></section>
-    <section className="page-shell start-section"><div className="start-heading"><div><div className="section-kicker">START WHERE YOU ARE</div><h2>خلّها واضحة، مو معقّدة.</h2></div><p>فهم وضعك يبدأ من تفاصيل تعرفها أصلًا. خذها وحدة وحدة، وعلى راحتك.</p></div>
-      <div className="guide-row"><article className="guide-item"><span className="guide-number">01 / IN</span><span className="guide-mark" aria-hidden="true">＋</span><h3>اعرف دخلك</h3><p>ابدأ بالمبلغ اللي ينزل لك بالشهر، بعد أي استقطاعات ثابتة.</p></article><article className="guide-item"><span className="guide-number">02 / OUT</span><span className="guide-mark" aria-hidden="true">−</span><h3>لاحظ مصاريفك</h3><p>سجّل المصاريف الأساسية اللي تتكرر كل شهر، عشان تدخل في حساب المتبقي.</p></article><article className="guide-item"><span className="guide-number">03 / COMMITMENTS</span><span className="guide-mark" aria-hidden="true">＝</span><h3>تذكّر التزاماتك</h3><p>حط الأقساط والدفعات القائمة في بالك، قبل أي قرار مالي جديد.</p></article></div>
+    <section className="intro-band"><div className="page-shell intro-inner"><div><div className="section-kicker">فهم أوضح</div><h2>مو مطلوب منك تعرف كل شي من أول يوم.</h2></div><p>بس لما تعرف شنو يدخل، وشنو يطلع، وشنو مرتبط عليك كل شهر، تصير الصورة أهدى. «أقدر؟» مساحة شخصية للتوعية المالية، مو دعوة للاقتراض ولا وعد بنتيجة معيّنة.</p></div></section>
+    <section className="page-shell start-section"><div className="start-heading"><div><div className="section-kicker">ابدأ من مكانك</div><h2>خلّها واضحة، مو معقّدة.</h2></div><p>فهم وضعك يبدأ من تفاصيل تعرفها أصلًا. خذها وحدة وحدة، وعلى راحتك.</p></div>
+      <div className="guide-row"><article className="guide-item"><span className="guide-number">٠١ · الداخل</span><span className="guide-mark" aria-hidden="true">＋</span><h3>اعرف دخلك</h3><p>ابدأ بالمبلغ اللي ينزل لك بالشهر، بعد أي استقطاعات ثابتة.</p></article><article className="guide-item"><span className="guide-number">٠٢ · الخارج</span><span className="guide-mark" aria-hidden="true">−</span><h3>لاحظ مصاريفك</h3><p>سجّل المصاريف الأساسية اللي تتكرر كل شهر، عشان تدخل في حساب المتبقي.</p></article><article className="guide-item"><span className="guide-number">٠٣ · الالتزامات</span><span className="guide-mark" aria-hidden="true">＝</span><h3>تذكّر التزاماتك</h3><p>حط الأقساط والدفعات القائمة في بالك، قبل أي قرار مالي جديد.</p></article></div>
     </section>
   </Shell>;
 }
@@ -136,7 +150,7 @@ export function InstallmentsPage() {
     setSaved(true);
   }
   function beginEdit(item: CurrentInstallment) { setEditing(item); setSaved(false); setName(item.name); setKind(item.kind); setAmount(String(item.monthlyAmountFils / 1000)); setDate(item.finalPaymentDate); }
-  return <Shell title="التزاماتك، شهر بشهر." kicker="الالتزامات القائمة · 02">
+  return <Shell title="التزاماتك، شهر بشهر." kicker="الالتزامات القائمة · ٠٢">
     <div className="workspace-grid installments-layout">
       <section className="panel"><div className="panel-heading"><span className="panel-index">التزامات حالية · د.ك</span><h2>أضف التزامًا قائمًا</h2><p>تاريخ آخر دفعة مهم؛ بعد شهر انتهائه لن يدخل في التوقعات.</p></div>
         <form className="stack-form" onSubmit={submit}>
@@ -150,7 +164,7 @@ export function InstallmentsPage() {
         </form>
       </section>
       <section className="panel list-panel"><div className="panel-heading"><span className="panel-index">{String(budget.installments.length).padStart(2, '0')} التزامات</span><h2>التزاماتك الحالية</h2><p>الدفعة الشهرية مستمرة حتى شهر تاريخ الدفعة الأخيرة.</p></div>
-          {budget.installments.length === 0 ? <div className="empty-state"><span className="empty-mark">—</span><p>ما عندك التزامات مضافة.</p><small>إضافتها تساعد على قراءة التوقعات بشكل أدق.</small></div> : <div className="item-list">{budget.installments.map((item) => <div className="item-entry" key={item.id}><article className="list-row commitment-row" data-testid={`row-installment-${item.id}`}><div><strong>{item.name}</strong><span>{kindLabels[item.kind]} · ينتهي {item.finalPaymentDate}</span></div><div className="row-amount"><Money fils={item.monthlyAmountFils} /><div className="row-actions"><button className="text-button" onClick={() => beginEdit(item)} type="button" data-testid={`button-edit-installment-${item.id}`}>تعديل</button><button className="text-button danger-text" onClick={() => setDeleteInstallmentId(item.id)} type="button" data-testid={`button-remove-installment-${item.id}`}>إزالة</button></div></div></article>{deleteInstallmentId === item.id && <InlineDeleteConfirmation label={item.name} confirmTestId={`button-confirm-remove-installment-${item.id}`} cancelTestId={`button-cancel-remove-installment-${item.id}`} onCancel={() => setDeleteInstallmentId(null)} onConfirm={() => { budget.removeInstallment(item.id); setDeleteInstallmentId(null); setSaved(false); if (editing?.id === item.id) { setEditing(null); setName(''); setAmount(''); setDate(''); } }} />}</div>)}</div>}
+           {budget.installments.length === 0 ? <div className="empty-state"><span className="empty-mark">—</span><p>ما عندك التزامات مضافة.</p><small>إضافتها تساعد على قراءة التوقعات بشكل أدق.</small></div> : <div className="item-list">{budget.installments.map((item) => <div className="item-entry" key={item.id}><article className="list-row commitment-row" data-testid={`row-installment-${item.id}`}><div><strong>{item.name}</strong><span>{kindLabels[item.kind]} · {installmentHorizon(item.finalPaymentDate)} · آخر دفعة {new Intl.DateTimeFormat('ar-KW-u-ca-gregory', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${item.finalPaymentDate}T00:00:00`))}</span></div><div className="row-amount"><Money fils={item.monthlyAmountFils} /><div className="row-actions"><button className="text-button" onClick={() => beginEdit(item)} type="button" data-testid={`button-edit-installment-${item.id}`}>تعديل</button><button className="text-button danger-text" onClick={() => setDeleteInstallmentId(item.id)} type="button" data-testid={`button-remove-installment-${item.id}`}>إزالة</button></div></div></article>{deleteInstallmentId === item.id && <InlineDeleteConfirmation label={item.name} confirmTestId={`button-confirm-remove-installment-${item.id}`} cancelTestId={`button-cancel-remove-installment-${item.id}`} onCancel={() => setDeleteInstallmentId(null)} onConfirm={() => { budget.removeInstallment(item.id); setDeleteInstallmentId(null); setSaved(false); if (editing?.id === item.id) { setEditing(null); setName(''); setAmount(''); setDate(''); } }} />}</div>)}</div>}
       </section>
     </div>
   </Shell>;
@@ -191,7 +205,7 @@ export function NewInstallmentPage() {
     shouldRevealResult.current = true;
     setOption(next); budget.setNewInstallment(next); setError(''); setCalculated(true);
   }
-  return <Shell title="جرّب القسط على أرقامك." kicker="خيار جديد · 03">
+  return <Shell title="جرّب القسط على أرقامك." kicker="خيار جديد · ٠٣">
     <div className="workspace-grid calculation-layout"><section className="panel"><div className="panel-heading"><span className="panel-index">المدخلات</span><h2>تفاصيل القسط المقترح</h2><p>أدخل القسط الشهري والمدة بالأشهر لعرض الحساب كما هو.</p></div>
       <form className="stack-form" onSubmit={submit}><MoneyInput label="القسط الشهري" value={amount} onChange={(value) => { setAmount(value); setError(''); setCalculated(false); }} testId="input-new-payment" /><label className="field"><span>مدة القسط بالأشهر</span><input type="number" min="1" max="600" step="1" value={term} onChange={(e) => { setTerm(e.target.value); setError(''); setCalculated(false); }} data-testid="input-new-term" required /></label>{error && <p className="form-error" role="alert" data-testid="text-new-installment-error">{error}</p>}<button className="button-primary" type="submit" data-testid="button-calculate-installment">{option ? 'أعد الحساب' : 'احسب الأثر'}</button>{option && !calculated && <p className="field-hint" role="status" data-testid="status-result-outdated">غيّرت المدخلات؛ أعد الحساب لتحديث النتيجة.</p>}{calculated && <p className="form-success" role="status" data-testid="status-installment-calculated">تم تحديث الحساب بالأرقام المدخلة.</p>}</form>
     </section>
@@ -210,7 +224,7 @@ export function ForecastPage() {
   const budget = useBudgetSession();
   const option = budget.newInstallment;
   const rows = option ? calculateMonthlyForecast(budget, option) : [];
-  return <Shell title="شوف الشهر اللي بعده." kicker="توقع الدخل المتبقي · 04">
+  return <Shell title="شوف الشهر اللي بعده." kicker="توقع الدخل المتبقي · ٠٤">
     <section className="panel forecast-panel">
       <div className="panel-heading"><span className="panel-index">شهرًا بعد شهر</span><h2>المتبقي مع الخيار الجديد</h2><p>تُحتسب الالتزامات القائمة في شهر الدفعة الأخيرة، ثم تنتهي بعدها.</p></div>
       {!option ? <div className="empty-state"><span className="empty-mark">—</span><p>ما في قسط جديد مدخل للتوقع.</p><small>أدخل مبلغًا ومدة في صفحة القسط الجديد أولًا.</small><Link href="/new-installment" className="text-link" data-testid="link-forecast-new-option">إدخال قسط جديد ←</Link></div>
@@ -255,7 +269,7 @@ export function WhatIfPage() {
     setSaved(true);
   }
   function edit(id: string) { const item = budget.whatIfOptions.find((candidate) => candidate.id === id); if (!item) return; setEditingId(id); setSaved(false); setName(item.name); setAmount(String(item.monthlyAmountFils / 1000)); setTerm(String(item.termMonths)); }
-  return <Shell title="قارن الخيارات على نفس الميزانية." kicker="مقارنة ماذا لو · 05">
+  return <Shell title="قارن الخيارات على نفس الميزانية." kicker="مقارنة ماذا لو · ٠٥">
     <div className="workspace-grid whatif-layout"><section className="panel"><div className="panel-heading"><span className="panel-index">إضافة خيار</span><h2>خيار للمقارنة</h2><p>أضف خيارين أو أكثر لمقارنة أثر أقساطهم على الميزانية نفسها.</p></div>
       <form className="stack-form" onSubmit={submit}><label className="field"><span>اسم الخيار</span><input value={name} onChange={(e) => { setName(e.target.value); setError(''); setSaved(false); }} placeholder="مثال: خيار أ" data-testid="input-whatif-name" required /></label><MoneyInput label="القسط الشهري" value={amount} onChange={(value) => { setAmount(value); setError(''); setSaved(false); }} testId="input-whatif-payment" /><label className="field"><span>المدة بالأشهر</span><input type="number" min="1" max="600" step="1" value={term} onChange={(e) => { setTerm(e.target.value); setError(''); setSaved(false); }} data-testid="input-whatif-term" required /></label>{error && <p className="form-error" role="alert" data-testid="text-whatif-error">{error}</p>}<div className="form-actions"><button className="button-primary" type="submit" data-testid="button-save-whatif">{editingId ? 'حفظ التعديل' : 'إضافة خيار'}</button>{editingId && <button className="button-quiet" type="button" onClick={() => { setEditingId(undefined); setName(''); setAmount(''); setTerm(''); setSaved(false); }} data-testid="button-cancel-whatif">إلغاء</button>}</div>{saved && <p className="form-success" role="status" data-testid="status-whatif-saved">تم حفظ الخيار لهذه الجلسة.</p>}</form>
     </section><section className="panel whatif-results"><div className="panel-heading"><span className="panel-index">على الميزانية نفسها</span><h2>الخيارات المسجلة</h2><p>المتبقي يحسب من الدخل والمصاريف والالتزامات الحالية ثم يطرح القسط.</p></div>
