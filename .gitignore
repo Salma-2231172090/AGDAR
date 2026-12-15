@@ -6,6 +6,19 @@ dist
 tmp
 out-tsc
 *.tsbuildinfo
+
+# Environment files and local secrets. Keep checked-in examples only.
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.env
+*.env.*
+!*.env.example
+!*.env.*.example
+.envrc
+!.envrc.example
+
 .expo
 .expo-shared
 .next
