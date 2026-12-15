@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { Link, useLocation } from 'wouter';
 import { assessNewInstallment, calculateMonthlyForecast, formatKwd, formatPercent, parseKwdToFils, totalMonthlyExpenses, activeInstallmentsForMonth, currentMonthKey, RATING_BANDS, type RatingBand, type CurrentInstallment, type Expense, type InstallmentKind, type InstallmentOption } from '@/features/budget/model';
 import { useBudgetSession } from '@/features/budget/BudgetSession';
+import { useAuth } from '@/features/auth/AuthProvider';
 
 const links = [
   ['/', 'الرئيسية'],
@@ -16,15 +17,22 @@ const kindLabels: Record<InstallmentKind, string> = {
 
 function Shell({ children, title, kicker, showHeading = true }: { children: ReactNode; title: string; kicker: string; showHeading?: boolean }) {
   const [path] = useLocation();
+  const auth = useAuth();
+  const budget = useBudgetSession();
+  const accountLabel = auth.user?.is_anonymous ? 'حساب الضيف' : 'حسابي';
+  const sessionNotice = auth.user?.is_anonymous
+    ? 'تُحفظ بياناتك تحت جلسة ضيف. قد تفقد الوصول إذا خرجت أو فُقدت الجلسة أو حُذفت بيانات المتصفح؛ إعادة تحميل الصفحة وحدها لا تعني حذف البيانات.'
+    : 'تُحفظ بيانات ميزانيتك تحت حسابك ويمكن استعادتها بعد تسجيل الدخول من جهاز آخر.';
   return <main className="aqdar-page app-shell" dir="rtl" lang="ar">
     <div className="session-banner" role="status" data-testid="notice-session-only">
-      <span className="session-indicator" aria-hidden="true" /> بياناتك تبقى في الذاكرة ما دامت الصفحة مفتوحة، وتُفقد عند إعادة تحميلها أو إغلاقها.
+      <span className="session-indicator" aria-hidden="true" /> {sessionNotice}
     </div>
     <header className="page-shell app-topbar">
       <Link href="/" className="brand" aria-label="أقدر؟"><span className="brand-mark" aria-hidden="true">؟</span><span className="brand-name">أقدر؟</span></Link>
-      <nav className="app-nav" aria-label="التنقل الرئيسي">{links.map(([href, label]) => <Link key={href} href={href} className={`nav-link ${path === href ? 'is-active' : ''}`} data-testid={`link-nav-${href === '/' ? 'home' : href.slice(1)}`}>{label}</Link>)}</nav>
+      <nav className="app-nav" aria-label="التنقل الرئيسي">{links.map(([href, label]) => <Link key={href} href={href} className={`nav-link ${path === href ? 'is-active' : ''}`} data-testid={`link-nav-${href === '/' ? 'home' : href.slice(1)}`}>{label}</Link>)}<Link href="/account" className={`nav-link ${path === '/account' ? 'is-active' : ''}`} data-testid="link-nav-account">{accountLabel}</Link></nav>
       <span className="top-note"><span className="top-note-dot" aria-hidden="true" /> مساحة مالية لك، وبس</span>
     </header>
+    {budget.saveError && <p className="page-shell form-error" role="alert" data-testid="text-budget-save-error">{budget.saveError}</p>}
     {showHeading && <section className="page-shell page-heading"><div className="section-kicker">{kicker}</div><h1>{title}</h1></section>}
     <div className="page-shell page-content">{children}</div>
     <footer className="page-shell footer"><span className="footer-brand">أقدر؟</span><span className="footer-note">مساحتك لفهم أهدى لفلوسك.</span><span>الكويت · الدينار الكويتي</span></footer>
@@ -77,13 +85,36 @@ export function HomePage() {
   const expensesTotal = totalMonthlyExpenses(budget.expenses);
   const currentTotal = activeInstallmentsForMonth(budget.installments, currentMonthKey());
   const remaining = (budget.monthlySalaryFils ?? 0) - expensesTotal - currentTotal;
-  function saveExpense(event: FormEvent) {
+  async function saveExpense(event: FormEvent) {
     event.preventDefault();
     const amount = parseKwdToFils(expenseAmount);
     if (!expenseName.trim() || amount === null || amount <= 0) { setExpenseError('أدخل اسم المصروف ومبلغًا أكبر من صفر.'); return; }
-    budget.saveExpense({ id: editing?.id, name: expenseName.trim(), monthlyAmountFils: amount });
+    try {
+      await budget.saveExpense({ id: editing?.id, name: expenseName.trim(), monthlyAmountFils: amount });
+    } catch {
+      setExpenseError('تعذر حفظ المصروف. تحقق من الاتصال ثم حاول مرة أخرى.');
+      setExpenseSaved(false);
+      return;
+    }
     setExpenseName(''); setExpenseAmount(''); setEditing(null); setExpenseError('');
     setExpenseSaved(true);
+  }
+  async function saveSalary(event: FormEvent) {
+    event.preventDefault();
+    const amount = parseKwdToFils(salaryText);
+    if (amount === null || amount <= 0) {
+      setSalaryError('أدخل راتبًا صحيحًا أكبر من صفر حتى يمكن حساب النسبة.');
+      setSalarySaved(false);
+      return;
+    }
+    try {
+      await budget.setMonthlySalary(amount);
+      setSalaryError('');
+      setSalarySaved(true);
+    } catch {
+      setSalaryError('تعذر حفظ الراتب. تحقق من الاتصال ثم حاول مرة أخرى.');
+      setSalarySaved(false);
+    }
   }
   function editExpense(item: Expense) { setEditing(item); setExpenseSaved(false); setExpenseName(item.name); setExpenseAmount(String(item.monthlyAmountFils / 1000)); }
   return <Shell title="راتبك له أكثر من وجه." kicker="صورة الشهر · ٠١" showHeading={false}>
@@ -107,23 +138,23 @@ export function HomePage() {
     </section>
     <section className="workspace-grid" id="budget-inputs">
       <div className="panel salary-panel"><div className="panel-heading"><span className="panel-index">الداخل · ٠١</span><h2>الدخل الشهري</h2><p>المبلغ اللي ينزل لك بالشهر بعد الاستقطاعات الثابتة.</p></div>
-        <form className="inline-form" noValidate onSubmit={(event) => { event.preventDefault(); const amount = parseKwdToFils(salaryText); if (amount === null || amount <= 0) { setSalaryError('أدخل راتبًا صحيحًا أكبر من صفر حتى يمكن حساب النسبة.'); setSalarySaved(false); return; } budget.setMonthlySalary(amount); setSalaryError(''); setSalarySaved(true); }}>
+        <form className="inline-form" noValidate onSubmit={saveSalary}>
           <MoneyInput label="الراتب الشهري" value={salaryText} onChange={(value) => { setSalaryText(value); setSalaryError(''); setSalarySaved(false); }} testId="input-monthly-salary" />
-          <button className="button-primary" type="submit" data-testid="button-save-salary">حفظ الراتب</button>
+          <button className="button-primary" type="submit" disabled={budget.saving} data-testid="button-save-salary">حفظ الراتب</button>
         </form>
         {salaryError && <p className="form-error" role="alert" data-testid="text-salary-error">{salaryError}</p>}
-        {salarySaved && <p className="form-success" role="status" data-testid="status-salary-saved">تم حفظ الراتب لهذه الجلسة.</p>}
+        {salarySaved && <p className="form-success" role="status" data-testid="status-salary-saved">تم حفظ الراتب في حسابك.</p>}
       </div>
       <div className="panel expenses-panel"><div className="panel-heading"><span className="panel-index">الخارج · ٠٢</span><h2>مصاريفك الأساسية</h2><p>أضف المصاريف الشهرية الضرورية واحسبها ضمن الصورة.</p></div>
         <form className="expense-form" onSubmit={saveExpense}>
           <label className="field"><span>اسم المصروف</span><input value={expenseName} onChange={(event) => { setExpenseName(event.target.value); setExpenseError(''); setExpenseSaved(false); }} placeholder="مثال: السكن" data-testid="input-expense-name" /></label>
           <MoneyInput label="المبلغ الشهري" value={expenseAmount} onChange={(value) => { setExpenseAmount(value); setExpenseError(''); setExpenseSaved(false); }} testId="input-expense-amount" />
-          <button className="button-primary" type="submit" data-testid="button-save-expense">{editing ? 'حفظ التعديل' : 'إضافة مصروف'}</button>
+          <button className="button-primary" type="submit" disabled={budget.saving} data-testid="button-save-expense">{editing ? 'حفظ التعديل' : 'إضافة مصروف'}</button>
           {editing && <button className="button-quiet" type="button" onClick={() => { setEditing(null); setExpenseName(''); setExpenseAmount(''); }} data-testid="button-cancel-expense">إلغاء</button>}
         </form>
         {expenseError && <p className="form-error" role="alert" data-testid="text-form-error">{expenseError}</p>}
-        {expenseSaved && <p className="form-success" role="status" data-testid="status-expense-saved">تم حفظ تغييرات المصروف لهذه الجلسة.</p>}
-        <div className="item-list">{budget.expenses.length === 0 ? <div className="empty-state"><span className="empty-mark">—</span><p>ما أضفت مصاريف للحين.</p><small>أضف أول مصروف عشان يبان المتبقي بشكل أدق.</small></div> : budget.expenses.map((item) => <div className="item-entry" key={item.id}><article className="list-row" data-testid={`row-expense-${item.id}`}><div><strong>{item.name}</strong><span><Money fils={item.monthlyAmountFils} /></span></div><div className="row-actions"><button type="button" className="text-button" onClick={() => editExpense(item)} data-testid={`button-edit-expense-${item.id}`}>تعديل</button><button type="button" className="text-button danger-text" onClick={() => setDeleteExpenseId(item.id)} data-testid={`button-remove-expense-${item.id}`}>إزالة</button></div></article>{deleteExpenseId === item.id && <InlineDeleteConfirmation label={item.name} confirmTestId={`button-confirm-remove-expense-${item.id}`} cancelTestId={`button-cancel-remove-expense-${item.id}`} onCancel={() => setDeleteExpenseId(null)} onConfirm={() => { budget.removeExpense(item.id); setDeleteExpenseId(null); setExpenseSaved(false); if (editing?.id === item.id) { setEditing(null); setExpenseName(''); setExpenseAmount(''); } }} />}</div>)}</div>
+        {expenseSaved && <p className="form-success" role="status" data-testid="status-expense-saved">تم حفظ تغييرات المصروف في حسابك.</p>}
+        <div className="item-list">{budget.expenses.length === 0 ? <div className="empty-state"><span className="empty-mark">—</span><p>ما أضفت مصاريف للحين.</p><small>أضف أول مصروف عشان يبان المتبقي بشكل أدق.</small></div> : budget.expenses.map((item) => <div className="item-entry" key={item.id}><article className="list-row" data-testid={`row-expense-${item.id}`}><div><strong>{item.name}</strong><span><Money fils={item.monthlyAmountFils} /></span></div><div className="row-actions"><button type="button" className="text-button" onClick={() => editExpense(item)} data-testid={`button-edit-expense-${item.id}`}>تعديل</button><button type="button" className="text-button danger-text" onClick={() => setDeleteExpenseId(item.id)} data-testid={`button-remove-expense-${item.id}`}>إزالة</button></div></article>{deleteExpenseId === item.id && <InlineDeleteConfirmation label={item.name} confirmTestId={`button-confirm-remove-expense-${item.id}`} cancelTestId={`button-cancel-remove-expense-${item.id}`} onCancel={() => setDeleteExpenseId(null)} onConfirm={async () => { try { await budget.removeExpense(item.id); setDeleteExpenseId(null); setExpenseSaved(false); if (editing?.id === item.id) { setEditing(null); setExpenseName(''); setExpenseAmount(''); } } catch { setExpenseError('تعذر إزالة المصروف من الحساب. حاول مرة أخرى.'); } }} />}</div>)}</div>
       </div>
       <div className="panel commitments-teaser"><span className="panel-index">التزاماتك · 03</span><h2>تذكّر التزاماتك</h2><p>الأقساط والدفعات القائمة تغيّر المتاح لك كل شهر.</p><Link className="text-link" href="/installments" data-testid="link-manage-installments">إدارة الالتزامات <span aria-hidden="true">←</span></Link></div>
       <aside className="quiet-note">«أقدر؟» للتوعية وفهم الصورة المالية الشخصية فقط. لا يقدّم توصية ائتمانية، ولا يضمن قبول طلب أو نتيجة مالية.</aside>
@@ -142,10 +173,16 @@ export function InstallmentsPage() {
   const [amount, setAmount] = useState(''); const [date, setDate] = useState(''); const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const [deleteInstallmentId, setDeleteInstallmentId] = useState<string | null>(null);
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault(); const fils = parseKwdToFils(amount);
     if (!name.trim() || fils === null || fils <= 0 || !date) { setError('أكمل الاسم، وأدخل مبلغًا أكبر من صفر وتاريخ الدفعة الأخيرة.'); setSaved(false); return; }
-    budget.saveInstallment({ id: editing?.id, name: name.trim(), kind, monthlyAmountFils: fils, finalPaymentDate: date });
+    try {
+      await budget.saveInstallment({ id: editing?.id, name: name.trim(), kind, monthlyAmountFils: fils, finalPaymentDate: date });
+    } catch {
+      setError('تعذر حفظ الالتزام في الحساب. تحقق من الاتصال ثم حاول مرة أخرى.');
+      setSaved(false);
+      return;
+    }
     setName(''); setKind('personal-finance'); setAmount(''); setDate(''); setEditing(null); setError('');
     setSaved(true);
   }
@@ -159,12 +196,12 @@ export function InstallmentsPage() {
           <MoneyInput label="المبلغ الشهري" value={amount} onChange={(value) => { setAmount(value); setError(''); setSaved(false); }} testId="input-installment-amount" />
           <label className="field"><span>تاريخ الدفعة الأخيرة</span><input type="date" value={date} onChange={(e) => { setDate(e.target.value); setError(''); setSaved(false); }} data-testid="input-installment-final-date" required /><small className="field-hint">اختر التاريخ من التقويم. يستمر احتساب القسط حتى شهر هذا التاريخ.</small></label>
           {error && <p className="form-error" role="alert" data-testid="text-installment-error">{error}</p>}
-          <div className="form-actions"><button type="submit" className="button-primary" data-testid="button-save-installment">{editing ? 'حفظ التعديل' : 'إضافة الالتزام'}</button>{editing && <button type="button" className="button-quiet" onClick={() => { setEditing(null); setName(''); setAmount(''); setDate(''); setSaved(false); }} data-testid="button-cancel-installment">إلغاء</button>}</div>
-           {saved && <p className="form-success" role="status" data-testid="status-installment-saved">تم حفظ الالتزام لهذه الجلسة.</p>}
+          <div className="form-actions"><button type="submit" className="button-primary" disabled={budget.saving} data-testid="button-save-installment">{editing ? 'حفظ التعديل' : 'إضافة الالتزام'}</button>{editing && <button type="button" className="button-quiet" onClick={() => { setEditing(null); setName(''); setAmount(''); setDate(''); setSaved(false); }} data-testid="button-cancel-installment">إلغاء</button>}</div>
+            {saved && <p className="form-success" role="status" data-testid="status-installment-saved">تم حفظ الالتزام في حسابك.</p>}
         </form>
       </section>
       <section className="panel list-panel"><div className="panel-heading"><span className="panel-index">{String(budget.installments.length).padStart(2, '0')} التزامات</span><h2>التزاماتك الحالية</h2><p>الدفعة الشهرية مستمرة حتى شهر تاريخ الدفعة الأخيرة.</p></div>
-           {budget.installments.length === 0 ? <div className="empty-state"><span className="empty-mark">—</span><p>ما عندك التزامات مضافة.</p><small>إضافتها تساعد على قراءة التوقعات بشكل أدق.</small></div> : <div className="item-list">{budget.installments.map((item) => <div className="item-entry" key={item.id}><article className="list-row commitment-row" data-testid={`row-installment-${item.id}`}><div><strong>{item.name}</strong><span>{kindLabels[item.kind]} · {installmentHorizon(item.finalPaymentDate)} · آخر دفعة {new Intl.DateTimeFormat('ar-KW-u-ca-gregory', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${item.finalPaymentDate}T00:00:00`))}</span></div><div className="row-amount"><Money fils={item.monthlyAmountFils} /><div className="row-actions"><button className="text-button" onClick={() => beginEdit(item)} type="button" data-testid={`button-edit-installment-${item.id}`}>تعديل</button><button className="text-button danger-text" onClick={() => setDeleteInstallmentId(item.id)} type="button" data-testid={`button-remove-installment-${item.id}`}>إزالة</button></div></div></article>{deleteInstallmentId === item.id && <InlineDeleteConfirmation label={item.name} confirmTestId={`button-confirm-remove-installment-${item.id}`} cancelTestId={`button-cancel-remove-installment-${item.id}`} onCancel={() => setDeleteInstallmentId(null)} onConfirm={() => { budget.removeInstallment(item.id); setDeleteInstallmentId(null); setSaved(false); if (editing?.id === item.id) { setEditing(null); setName(''); setAmount(''); setDate(''); } }} />}</div>)}</div>}
+            {budget.installments.length === 0 ? <div className="empty-state"><span className="empty-mark">—</span><p>ما عندك التزامات مضافة.</p><small>إضافتها تساعد على قراءة التوقعات بشكل أدق.</small></div> : <div className="item-list">{budget.installments.map((item) => <div className="item-entry" key={item.id}><article className="list-row commitment-row" data-testid={`row-installment-${item.id}`}><div><strong>{item.name}</strong><span>{kindLabels[item.kind]} · {installmentHorizon(item.finalPaymentDate)} · آخر دفعة {new Intl.DateTimeFormat('ar-KW-u-ca-gregory', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${item.finalPaymentDate}T00:00:00`))}</span></div><div className="row-amount"><Money fils={item.monthlyAmountFils} /><div className="row-actions"><button className="text-button" onClick={() => beginEdit(item)} type="button" data-testid={`button-edit-installment-${item.id}`}>تعديل</button><button className="text-button danger-text" onClick={() => setDeleteInstallmentId(item.id)} type="button" data-testid={`button-remove-installment-${item.id}`}>إزالة</button></div></div></article>{deleteInstallmentId === item.id && <InlineDeleteConfirmation label={item.name} confirmTestId={`button-confirm-remove-installment-${item.id}`} cancelTestId={`button-cancel-remove-installment-${item.id}`} onCancel={() => setDeleteInstallmentId(null)} onConfirm={async () => { try { await budget.removeInstallment(item.id); setDeleteInstallmentId(null); setSaved(false); if (editing?.id === item.id) { setEditing(null); setName(''); setAmount(''); setDate(''); } } catch { setError('تعذر إزالة الالتزام من الحساب. حاول مرة أخرى.'); } }} />}</div>)}</div>}
       </section>
     </div>
   </Shell>;
@@ -198,16 +235,23 @@ export function NewInstallmentPage() {
       shouldRevealResult.current = false;
     }
   }, [option]);
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault(); const fils = parseKwdToFils(amount); const months = Number(term);
     if (fils === null || fils <= 0 || !Number.isInteger(months) || months < 1 || months > 600) { setError('أدخل قسطًا أكبر من صفر ومدة صحيحة من شهر إلى 600 شهر.'); setCalculated(false); return; }
     const next = { monthlyAmountFils: fils, termMonths: months };
+    try {
+      await budget.setNewInstallment(next);
+    } catch {
+      setError('تعذر حفظ بيانات القسط. تحقق من الاتصال ثم حاول مرة أخرى.');
+      setCalculated(false);
+      return;
+    }
     shouldRevealResult.current = true;
-    setOption(next); budget.setNewInstallment(next); setError(''); setCalculated(true);
+    setOption(next); setError(''); setCalculated(true);
   }
   return <Shell title="جرّب القسط على أرقامك." kicker="خيار جديد · ٠٣">
     <div className="workspace-grid calculation-layout"><section className="panel"><div className="panel-heading"><span className="panel-index">المدخلات</span><h2>تفاصيل القسط المقترح</h2><p>أدخل القسط الشهري والمدة بالأشهر لعرض الحساب كما هو.</p></div>
-      <form className="stack-form" onSubmit={submit}><MoneyInput label="القسط الشهري" value={amount} onChange={(value) => { setAmount(value); setError(''); setCalculated(false); }} testId="input-new-payment" /><label className="field"><span>مدة القسط بالأشهر</span><input type="number" min="1" max="600" step="1" value={term} onChange={(e) => { setTerm(e.target.value); setError(''); setCalculated(false); }} data-testid="input-new-term" required /></label>{error && <p className="form-error" role="alert" data-testid="text-new-installment-error">{error}</p>}<button className="button-primary" type="submit" data-testid="button-calculate-installment">{option ? 'أعد الحساب' : 'احسب الأثر'}</button>{option && !calculated && <p className="field-hint" role="status" data-testid="status-result-outdated">غيّرت المدخلات؛ أعد الحساب لتحديث النتيجة.</p>}{calculated && <p className="form-success" role="status" data-testid="status-installment-calculated">تم تحديث الحساب بالأرقام المدخلة.</p>}</form>
+      <form className="stack-form" onSubmit={submit}><MoneyInput label="القسط الشهري" value={amount} onChange={(value) => { setAmount(value); setError(''); setCalculated(false); }} testId="input-new-payment" /><label className="field"><span>مدة القسط بالأشهر</span><input type="number" min="1" max="600" step="1" value={term} onChange={(e) => { setTerm(e.target.value); setError(''); setCalculated(false); }} data-testid="input-new-term" required /></label>{error && <p className="form-error" role="alert" data-testid="text-new-installment-error">{error}</p>}<button className="button-primary" type="submit" disabled={budget.saving} data-testid="button-calculate-installment">{option ? 'أعد الحساب' : 'احسب الأثر'}</button>{option && !calculated && <p className="field-hint" role="status" data-testid="status-result-outdated">غيّرت المدخلات؛ أعد الحساب لتحديث النتيجة.</p>}{calculated && <p className="form-success" role="status" data-testid="status-installment-calculated">تم تحديث الحساب بالأرقام المدخلة.</p>}</form>
     </section>
     <section className="panel calculation-panel" ref={resultRef} tabIndex={-1} aria-label="نتيجة حساب القسط"><div className="panel-heading"><span className="panel-index">قراءة توعوية</span><h2>الحساب والأسباب</h2><p>مؤشر توعوي قابل للمراجعة، وليس حدًا رسميًا أو موافقة ائتمانية.</p></div>
       {option && !calculated && <p className="field-hint result-outdated" role="status">هذه آخر نتيجة محسوبة؛ أعد الحساب بعد تعديل المدخلات.</p>}
@@ -261,17 +305,23 @@ export function WhatIfPage() {
   const [name, setName] = useState(''); const [amount, setAmount] = useState(''); const [term, setTerm] = useState(''); const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const [deleteOptionId, setDeleteOptionId] = useState<string | null>(null);
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault(); const fils = parseKwdToFils(amount); const months = Number(term);
     if (!name.trim() || fils === null || fils <= 0 || !Number.isInteger(months) || months < 1 || months > 600) { setError('أدخل اسم الخيار وقسطًا أكبر من صفر ومدة صحيحة من شهر إلى 600 شهر.'); setSaved(false); return; }
-    budget.saveWhatIfOption({ id: editingId, name: name.trim(), monthlyAmountFils: fils, termMonths: months });
+    try {
+      await budget.saveWhatIfOption({ id: editingId, name: name.trim(), monthlyAmountFils: fils, termMonths: months });
+    } catch {
+      setError('تعذر حفظ خيار المقارنة. تحقق من الاتصال ثم حاول مرة أخرى.');
+      setSaved(false);
+      return;
+    }
     setEditingId(undefined); setName(''); setAmount(''); setTerm(''); setError('');
     setSaved(true);
   }
   function edit(id: string) { const item = budget.whatIfOptions.find((candidate) => candidate.id === id); if (!item) return; setEditingId(id); setSaved(false); setName(item.name); setAmount(String(item.monthlyAmountFils / 1000)); setTerm(String(item.termMonths)); }
   return <Shell title="قارن الخيارات على نفس الميزانية." kicker="مقارنة ماذا لو · ٠٥">
     <div className="workspace-grid whatif-layout"><section className="panel"><div className="panel-heading"><span className="panel-index">إضافة خيار</span><h2>خيار للمقارنة</h2><p>أضف خيارين أو أكثر لمقارنة أثر أقساطهم على الميزانية نفسها.</p></div>
-      <form className="stack-form" onSubmit={submit}><label className="field"><span>اسم الخيار</span><input value={name} onChange={(e) => { setName(e.target.value); setError(''); setSaved(false); }} placeholder="مثال: خيار أ" data-testid="input-whatif-name" required /></label><MoneyInput label="القسط الشهري" value={amount} onChange={(value) => { setAmount(value); setError(''); setSaved(false); }} testId="input-whatif-payment" /><label className="field"><span>المدة بالأشهر</span><input type="number" min="1" max="600" step="1" value={term} onChange={(e) => { setTerm(e.target.value); setError(''); setSaved(false); }} data-testid="input-whatif-term" required /></label>{error && <p className="form-error" role="alert" data-testid="text-whatif-error">{error}</p>}<div className="form-actions"><button className="button-primary" type="submit" data-testid="button-save-whatif">{editingId ? 'حفظ التعديل' : 'إضافة خيار'}</button>{editingId && <button className="button-quiet" type="button" onClick={() => { setEditingId(undefined); setName(''); setAmount(''); setTerm(''); setSaved(false); }} data-testid="button-cancel-whatif">إلغاء</button>}</div>{saved && <p className="form-success" role="status" data-testid="status-whatif-saved">تم حفظ الخيار لهذه الجلسة.</p>}</form>
+      <form className="stack-form" onSubmit={submit}><label className="field"><span>اسم الخيار</span><input value={name} onChange={(e) => { setName(e.target.value); setError(''); setSaved(false); }} placeholder="مثال: خيار أ" data-testid="input-whatif-name" required /></label><MoneyInput label="القسط الشهري" value={amount} onChange={(value) => { setAmount(value); setError(''); setSaved(false); }} testId="input-whatif-payment" /><label className="field"><span>المدة بالأشهر</span><input type="number" min="1" max="600" step="1" value={term} onChange={(e) => { setTerm(e.target.value); setError(''); setSaved(false); }} data-testid="input-whatif-term" required /></label>{error && <p className="form-error" role="alert" data-testid="text-whatif-error">{error}</p>}<div className="form-actions"><button className="button-primary" type="submit" disabled={budget.saving} data-testid="button-save-whatif">{editingId ? 'حفظ التعديل' : 'إضافة خيار'}</button>{editingId && <button className="button-quiet" type="button" onClick={() => { setEditingId(undefined); setName(''); setAmount(''); setTerm(''); setSaved(false); }} data-testid="button-cancel-whatif">إلغاء</button>}</div>{saved && <p className="form-success" role="status" data-testid="status-whatif-saved">تم حفظ الخيار في حسابك.</p>}</form>
     </section><section className="panel whatif-results"><div className="panel-heading"><span className="panel-index">على الميزانية نفسها</span><h2>الخيارات المسجلة</h2><p>المتبقي يحسب من الدخل والمصاريف والالتزامات الحالية ثم يطرح القسط.</p></div>
       {budget.whatIfOptions.length === 0 ? <div className="empty-state"><span className="empty-mark">—</span><p>أضف خيارين على الأقل لتبدأ المقارنة.</p><small>كل خيار يبقى مستقلًا عن خيار القسط المحفوظ للتوقع.</small></div> : <>{budget.whatIfOptions.length === 1 && <p className="comparison-hint" role="status" data-testid="text-whatif-add-another">أضف خيارًا ثانيًا لتظهر المقارنة بين أكثر من احتمال.</p>}<div className="option-grid">{budget.whatIfOptions.map((option) => {
         const result = assessNewInstallment(budget, option);
@@ -287,7 +337,7 @@ export function WhatIfPage() {
             {result.rating && <p className="option-explanation" data-testid={`text-whatif-reason-${option.id}`}>{RATING_BANDS[result.rating].explanation} أثر الخيار: يُطرح القسط شهريًا لمدة {option.termMonths} شهرًا.</p>}
             {finalMonth && <div className="option-final-month"><span>المتبقي في الشهر الأخير</span><strong><Money fils={finalMonth.remainingFils ?? 0} /></strong><RatingBadge rating={finalMonth.rating} testId={`badge-whatif-final-${option.id}`} />{finalMonth.rating && <small className="rating-explanation">{RATING_BANDS[finalMonth.rating].explanation}</small>}</div>}
           </>}
-          <div className="row-actions"><button type="button" className="text-button" onClick={() => edit(option.id)} data-testid={`button-edit-whatif-${option.id}`}>تعديل</button><button type="button" className="text-button danger-text" onClick={() => setDeleteOptionId(option.id)} data-testid={`button-remove-whatif-${option.id}`}>إزالة</button></div>{deleteOptionId === option.id && <InlineDeleteConfirmation label={option.name} confirmTestId={`button-confirm-remove-whatif-${option.id}`} cancelTestId={`button-cancel-remove-whatif-${option.id}`} onCancel={() => setDeleteOptionId(null)} onConfirm={() => { budget.removeWhatIfOption(option.id); setDeleteOptionId(null); setSaved(false); if (editingId === option.id) { setEditingId(undefined); setName(''); setAmount(''); setTerm(''); } }} />}</article>;
+          <div className="row-actions"><button type="button" className="text-button" onClick={() => edit(option.id)} data-testid={`button-edit-whatif-${option.id}`}>تعديل</button><button type="button" className="text-button danger-text" onClick={() => setDeleteOptionId(option.id)} data-testid={`button-remove-whatif-${option.id}`}>إزالة</button></div>{deleteOptionId === option.id && <InlineDeleteConfirmation label={option.name} confirmTestId={`button-confirm-remove-whatif-${option.id}`} cancelTestId={`button-cancel-remove-whatif-${option.id}`} onCancel={() => setDeleteOptionId(null)} onConfirm={async () => { try { await budget.removeWhatIfOption(option.id); setDeleteOptionId(null); setSaved(false); if (editingId === option.id) { setEditingId(undefined); setName(''); setAmount(''); setTerm(''); } } catch { setError('تعذر إزالة الخيار من الحساب. حاول مرة أخرى.'); } }} />}</article>;
       })}</div></>}
     </section></div>
   </Shell>;

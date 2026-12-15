@@ -10,7 +10,7 @@
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- The Aqdar web app currently needs no secrets, database, or backend connection. Existing API environment requirements are separate.
+- The Aqdar web app connects directly to Supabase Auth and the `public` schema using `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Never use a Service Role Key in the browser.
 
 ## Stack
 
@@ -32,7 +32,7 @@
 ## Architecture decisions
 
 - Store money as integer fils to avoid floating-point rounding in calculations.
-- Keep budget data in React memory only; it resets when the page reloads or closes.
+- Persist budget data in Supabase under the active Auth user ID. Keep financial values out of LocalStorage and Cookies; the Supabase Auth SDK may persist only its own session tokens.
 - Keep the user-approved assessment thresholds centralized; present them as educational indicators, not official or credit-approval standards.
 - Include an existing installment through its final-payment month, then exclude it from later forecast months.
 
@@ -44,12 +44,13 @@ The MVP lets a user enter monthly salary and essential expenses, manage current 
 
 - Keep the existing Aqdar identity and Arabic right-to-left interface.
 - Build only the seven MVP features in the supplied requirements.
-- Do not connect Supabase, add authentication, or persist financial data until the user explicitly approves a later phase.
+- Use Supabase Anonymous Sign-in for guest mode and email/password Auth for permanent accounts. Preserve the current user ID when a guest verifies an email and sets a password.
 - Use the user's agreed remaining-income thresholds from the central model, and do not describe them as official standards.
 
 ## Gotchas
 
-- All financial data is temporary and is lost on reload; do not add LocalStorage or cookies for financial values.
+- Guest data is saved to Supabase under the guest user ID; access can be lost if the Auth session is lost. Do not claim that reloading alone deletes financial data.
+- Never persist financial values in LocalStorage or Cookies. The Supabase Auth SDK may store its authentication session.
 - A zero or invalid salary must not produce a percentage rating.
 
 ## Pointers
