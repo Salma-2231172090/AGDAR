@@ -92,7 +92,7 @@ function installmentHorizon(date: string) {
   return `${localizedMonths} شهرًا متبقيًا`;
 }
 
-function MoneyInput({ label, value, onChange, testId, required = true, withSteppers = true, groupControls = false }: { label: string; value: string; onChange: (value: string) => void; testId: string; required?: boolean; withSteppers?: boolean; groupControls?: boolean }) {
+function MoneyInput({ label, value, onChange, testId, required = true, withSteppers = true, groupControls = true }: { label: string; value: string; onChange: (value: string) => void; testId: string; required?: boolean; withSteppers?: boolean; groupControls?: boolean }) {
   function adjustByFils(amount: number) {
     const currentFils = parseKwdToFils(value) ?? 0;
     const nextFils = Math.max(0, currentFils + amount);

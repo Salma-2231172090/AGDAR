@@ -42,3 +42,115 @@ mtime_ms = 1797441314079
 storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:485db8ad-cec0-47c9-b383-77cbd8786532/b90de399-2def-4d17-bd67-60dc9bfe073c/db0345f8-58f7-4635-8186-c7e39b9f3cb8"
 storage_version_token = "1797441479688239"
 content_type = "image/png"
+
+[[outputs]]
+id = "BEtfk-l7JyNFOk-BaWKZU"
+uri = "file://.local/previews/revision-home-402.jpg"
+type = "image"
+title = "الرئيسية · 402px"
+description = "معاينة ببيانات عرض مؤقتة فقط؛ لا تمثل بيانات مستخدم ولا تُحفظ."
+logical_id = "9205706a-f5b7-46a4-8cb6-165a07cc1e52"
+content_hash = "sha256:d6ad281005d44578e1bc4e548ff839dcd8d41339437ae4f6860467fa9457766f"
+size = 44964
+mtime_ms = 1797447217963
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:485db8ad-cec0-47c9-b383-77cbd8786532/9205706a-f5b7-46a4-8cb6-165a07cc1e52/57518384-5b16-401b-8d83-88ed48d3c57d"
+storage_version_token = "1797447381292641"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "rDDyGXOdLWs29qeHxaNgu"
+uri = "file://.local/previews/revision-home-1440.jpg"
+type = "image"
+title = "الرئيسية · 1440px"
+description = "معاينة ببيانات عرض مؤقتة فقط؛ لا تمثل بيانات مستخدم ولا تُحفظ."
+logical_id = "6bf2bd23-6220-4260-8421-17dbf8b1f577"
+content_hash = "sha256:6f566fb2d3343c03c7b6646b7cbf025841fd59d4c71f1d3880e80b0ff8b22251"
+size = 67548
+mtime_ms = 1797447218972
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:485db8ad-cec0-47c9-b383-77cbd8786532/6bf2bd23-6220-4260-8421-17dbf8b1f577/f66fdc53-5754-43c7-8485-5412c1111c12"
+storage_version_token = "1797447382586404"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "Hio8MGE4mUQzg4cSG_DDr"
+uri = "file://.local/previews/revision-installments-402.jpg"
+type = "image"
+title = "أقساطي · 402px"
+description = "معاينة ببيانات عرض مؤقتة فقط؛ لا تمثل بيانات مستخدم ولا تُحفظ."
+logical_id = "51ede666-043c-4f2d-99e5-ee7fd0f7eb3f"
+content_hash = "sha256:7c2fd3f58e9d3a4700e6028a978fe4742273556b7ba4ef2947c42188c24db086"
+size = 31545
+mtime_ms = 1797447261327
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:485db8ad-cec0-47c9-b383-77cbd8786532/51ede666-043c-4f2d-99e5-ee7fd0f7eb3f/afcb38ba-d7a7-485e-abca-2c5f71036aa5"
+storage_version_token = "1797447383831907"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "yMXZMTto__H-RU-ga_AFT"
+uri = "file://.local/previews/revision-installments-1440.jpg"
+type = "image"
+title = "أقساطي · 1440px"
+description = "معاينة ببيانات عرض مؤقتة فقط؛ لا تمثل بيانات مستخدم ولا تُحفظ."
+logical_id = "c9581fe8-22a5-48ab-b732-70a614082484"
+content_hash = "sha256:28e6481676c038bea953338cb06b9dc499deb097d6cb3317e5867188aa77fcf9"
+size = 45836
+mtime_ms = 1797447262679
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:485db8ad-cec0-47c9-b383-77cbd8786532/c9581fe8-22a5-48ab-b732-70a614082484/f8603e9a-d82d-43ab-8585-cc2783dfbe33"
+storage_version_token = "1797447385085577"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "xTX1rEkT27aGdscfDT5ZO"
+uri = "file://.local/previews/revision-new-402.jpg"
+type = "image"
+title = "فحص قسط جديد · 402px"
+description = "معاينة ببيانات عرض مؤقتة فقط؛ لا تمثل بيانات مستخدم ولا تُحفظ."
+logical_id = "e002f6d6-4946-496f-bd6f-5a01e0b6ff22"
+content_hash = "sha256:1db10251ed80a8bbe20dc30eb2dbb501fb89cf621da972fc7708e9ecb07c3243"
+size = 41054
+mtime_ms = 1797447293779
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:485db8ad-cec0-47c9-b383-77cbd8786532/e002f6d6-4946-496f-bd6f-5a01e0b6ff22/2385791d-e7f3-4c90-b59a-318ee41fa1be"
+storage_version_token = "1797447386308634"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "MKRAalrPZhwtLyXNVxi3r"
+uri = "file://.local/previews/revision-new-1440.jpg"
+type = "image"
+title = "فحص قسط جديد · 1440px"
+description = "معاينة ببيانات عرض مؤقتة فقط؛ لا تمثل بيانات مستخدم ولا تُحفظ."
+logical_id = "40d6fe9a-91e3-4cc8-93c1-318cc850066a"
+content_hash = "sha256:b779411271fd38fbe0900517da0bd36097912848fe12d0873b0ee3e1c9f8d855"
+size = 62764
+mtime_ms = 1797447263663
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:485db8ad-cec0-47c9-b383-77cbd8786532/40d6fe9a-91e3-4cc8-93c1-318cc850066a/acb47b8f-c160-40a6-86c0-8bd1d754b977"
+storage_version_token = "1797447387558094"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "6KLlLF0LUJ0K6baGJsXLT"
+uri = "file://.local/previews/revision-whatif-402.jpg"
+type = "image"
+title = "مقارنة الخيارات · 402px"
+description = "معاينة ببيانات عرض مؤقتة فقط؛ لا تمثل بيانات مستخدم ولا تُحفظ."
+logical_id = "425252c9-7b48-4f1c-ad2c-8d602b430320"
+content_hash = "sha256:2bad728baf8b203d55d765ac61b0dc1d4ed654a22da84a2c86c858f1513cdaad"
+size = 41532
+mtime_ms = 1797447264635
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:485db8ad-cec0-47c9-b383-77cbd8786532/425252c9-7b48-4f1c-ad2c-8d602b430320/63b3fdea-7527-41ff-a019-4f97011ccd60"
+storage_version_token = "1797447388824131"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "Bd6xsBT4K2vz8FgQaB3BL"
+uri = "file://.local/previews/revision-whatif-1440.jpg"
+type = "image"
+title = "مقارنة الخيارات · 1440px"
+description = "معاينة ببيانات عرض مؤقتة فقط؛ لا تمثل بيانات مستخدم ولا تُحفظ."
+logical_id = "21df26bc-8d3c-4286-ab83-4f4c9224d8e0"
+content_hash = "sha256:0e8baf8f2ca3174e72ac12238327f8218ca99273846cbc68b6e40e18781fe573"
+size = 56153
+mtime_ms = 1797447265623
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:485db8ad-cec0-47c9-b383-77cbd8786532/21df26bc-8d3c-4286-ab83-4f4c9224d8e0/f4933ce9-689c-4cc0-aa26-bc3474b276d7"
+storage_version_token = "1797447390075468"
+content_type = "image/jpeg"
