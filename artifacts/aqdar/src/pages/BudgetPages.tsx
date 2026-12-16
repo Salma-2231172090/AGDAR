@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { assessNewInstallment, calculateMonthlyForecast, formatKwd, formatPercent, parseKwdToFils, totalMonthlyExpenses, activeInstallmentsForMonth, currentMonthKey, RATING_BANDS, type RatingBand, type CurrentInstallment, type Expense, type InstallmentKind, type InstallmentOption } from '@/features/budget/model';
+import { assessNewInstallment, calculateMonthlyForecast, formatKwd, formatPercent, parseKwdToFils, FILS_PER_KWD, totalMonthlyExpenses, activeInstallmentsForMonth, currentMonthKey, RATING_BANDS, type RatingBand, type CurrentInstallment, type Expense, type InstallmentKind, type InstallmentOption } from '@/features/budget/model';
 import { useBudgetSession } from '@/features/budget/BudgetSession';
 import { useAuth } from '@/features/auth/AuthProvider';
 
@@ -92,8 +92,24 @@ function installmentHorizon(date: string) {
   return `${localizedMonths} شهرًا متبقيًا`;
 }
 
-function MoneyInput({ label, value, onChange, testId, required = true }: { label: string; value: string; onChange: (value: string) => void; testId: string; required?: boolean }) {
-  return <label className="field"><span>{label}</span><div className="money-input"><input inputMode="decimal" type="number" min="0" step="0.001" value={value} onChange={(event) => onChange(event.target.value)} required={required} data-testid={testId} /><b>د.ك</b></div></label>;
+function MoneyInput({ label, value, onChange, testId, required = true, withSteppers = false }: { label: string; value: string; onChange: (value: string) => void; testId: string; required?: boolean; withSteppers?: boolean }) {
+  function adjustByFils(amount: number) {
+    const currentFils = parseKwdToFils(value) ?? 0;
+    const nextFils = Math.max(0, currentFils + amount);
+    onChange((nextFils / FILS_PER_KWD).toFixed(3));
+  }
+
+  return <div className="field">
+    <label htmlFor={testId}>{label}</label>
+    <div className={`money-input${withSteppers ? ' has-stepper' : ''}`}>
+      <input id={testId} inputMode="decimal" type="number" min="0" step="0.001" value={value} onChange={(event) => onChange(event.target.value)} required={required} data-testid={testId} />
+      <b>د.ك</b>
+      {withSteppers && <span className="money-stepper">
+        <button type="button" className="money-stepper-button" aria-label={`زيادة ${label} بمقدار 0.001 د.ك`} onClick={() => adjustByFils(1)} data-testid={`${testId}-increment`}>+</button>
+        <button type="button" className="money-stepper-button" aria-label={`تقليل ${label} بمقدار 0.001 د.ك`} onClick={() => adjustByFils(-1)} data-testid={`${testId}-decrement`}>−</button>
+      </span>}
+    </div>
+  </div>;
 }
 
 function InlineDeleteConfirmation({ label, confirmTestId, cancelTestId, onConfirm, onCancel }: { label: string; confirmTestId: string; cancelTestId: string; onConfirm: () => void; onCancel: () => void }) {
@@ -163,7 +179,7 @@ export function HomePage() {
     <section className={`workspace-grid home-setup ${budget.monthlySalaryFils === null ? 'step-salary' : budget.expenses.length === 0 ? 'step-expenses' : 'step-commitments'}`} id="budget-inputs">
       <div className={`panel salary-panel ${budget.monthlySalaryFils === null ? 'is-first-step' : ''}`}><div className="panel-heading"><span className="panel-index">الدخل</span><h2>{budget.monthlySalaryFils === null ? 'ابدأ براتبك' : 'الدخل الشهري'}</h2><p>المبلغ اللي ينزل لك بالشهر بعد الاستقطاعات الثابتة.</p></div>
         <form className="inline-form" noValidate onSubmit={saveSalary}>
-          <MoneyInput label="الراتب الشهري" value={salaryText} onChange={(value) => { setSalaryText(value); setSalaryError(''); setSalarySaved(false); }} testId="input-monthly-salary" />
+          <MoneyInput label="الراتب الشهري" value={salaryText} onChange={(value) => { setSalaryText(value); setSalaryError(''); setSalarySaved(false); }} testId="input-monthly-salary" withSteppers />
           <button className="button-primary" type="submit" disabled={budget.saving} data-testid="button-save-salary">{budget.monthlySalaryFils === null ? 'حفظ' : 'حفظ الراتب'}</button>
         </form>
         {salaryError && <p className="form-error" role="alert" data-testid="text-salary-error">{salaryError}</p>}
@@ -172,7 +188,7 @@ export function HomePage() {
       {budget.monthlySalaryFils !== null && <div className="panel expenses-panel"><div className="panel-heading"><span className="panel-index">المصاريف</span><h2>مصاريفك الأساسية</h2><p>أضف المصاريف الشهرية الضرورية واحسبها ضمن الصورة.</p></div>
         <form className="expense-form" onSubmit={saveExpense}>
           <label className="field"><span>اسم المصروف</span><input value={expenseName} onChange={(event) => { setExpenseName(event.target.value); setExpenseError(''); setExpenseSaved(false); }} placeholder="مثال: السكن" data-testid="input-expense-name" /></label>
-          <MoneyInput label="المبلغ الشهري" value={expenseAmount} onChange={(value) => { setExpenseAmount(value); setExpenseError(''); setExpenseSaved(false); }} testId="input-expense-amount" />
+          <MoneyInput label="المبلغ الشهري" value={expenseAmount} onChange={(value) => { setExpenseAmount(value); setExpenseError(''); setExpenseSaved(false); }} testId="input-expense-amount" withSteppers />
           <button className="button-primary" type="submit" disabled={budget.saving} data-testid="button-save-expense">{editing ? 'حفظ التعديل' : 'إضافة مصروف'}</button>
           {editing && <button className="button-quiet" type="button" onClick={() => { setEditing(null); setExpenseName(''); setExpenseAmount(''); }} data-testid="button-cancel-expense">إلغاء</button>}
         </form>

@@ -220,6 +220,13 @@
 .money-input { display: flex; align-items: center; padding-inline: 12px; gap: 8px; }
 .money-input input { border: 0; box-shadow: none; background: transparent; min-width: 0; flex: 1; padding: 0; outline: none; }
 .money-input b { color: var(--muted-ink); font-size: 12px; font-weight: 600; }
+.money-stepper { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.money-stepper-button { display: grid; place-items: center; width: 27px; height: 27px; padding: 0; border: 1px solid #C9D6DB; border-radius: 5px; background: #fff; color: var(--ink); font: 600 17px/1 var(--app-font-sans); cursor: pointer; }
+.money-stepper-button:hover { border-color: var(--teal); color: var(--teal); }
+.money-stepper-button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.money-input.has-stepper input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+.money-input.has-stepper input[type="number"]::-webkit-inner-spin-button,
+.money-input.has-stepper input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .inline-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 11px; align-items: end; }
 .expense-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
 .stack-form { display: flex; flex-direction: column; gap: 15px; }
