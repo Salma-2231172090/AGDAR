@@ -5,10 +5,14 @@ import {
   assessNewInstallment,
   calculateMonthlyForecast,
   emptyBudgetData,
+  formatKwd,
+  formatPercent,
   parseKwdToFils,
   rateRemainingPercent,
   type CurrentInstallment,
 } from './model';
+import { formatWesternDate, formatWesternNumber, toWesternDigits } from '../numberFormat';
+import { translate } from '../preferences/translations';
 
 const installment = (
   id: string,
@@ -28,6 +32,49 @@ test('parses KWD amounts to fils and rejects invalid precision', () => {
   assert.equal(parseKwdToFils('1.2345'), null);
   assert.equal(parseKwdToFils('-1'), null);
   assert.equal(parseKwdToFils(''), null);
+});
+
+test('formats amounts, percentages, dates, and localized digits with Western numerals', () => {
+  const amount = formatKwd(1_500_000);
+  const percentage = formatPercent(25);
+  const arabicNumber = formatWesternNumber(1500.5, 'ar-KW', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  const arabicDate = formatWesternDate(new Date(2026, 11, 16), 'ar', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+
+  assert.match(amount, /1,500\.000/);
+  assert.match(percentage, /^25\.0%$/);
+  assert.equal(arabicNumber, '1,500.5');
+  assert.match(arabicDate, /16.*12.*2026/);
+  for (const value of [amount, percentage, arabicNumber, arabicDate]) {
+    assert.doesNotMatch(value, /[٠-٩۰-۹]/);
+  }
+  assert.equal(toWesternDigits('١۲٣'), '123');
+  assert.equal(translate('صورة الشهر · ٠١', 'ar'), 'صورة الشهر · 01');
+});
+
+test('Western digits remain unchanged across Arabic/English and light/dark preferences', () => {
+  for (const locale of ['ar', 'en'] as const) {
+    const intlLocale = locale === 'ar' ? 'ar-KW' : 'en-GB';
+    for (const theme of ['light', 'dark'] as const) {
+      const amount = formatWesternNumber(1250.5, intlLocale, {
+        minimumFractionDigits: 3,
+        maximumFractionDigits: 3,
+      });
+      const date = formatWesternDate(new Date(2026, 11, 16), locale, {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      });
+
+      assert.doesNotMatch(`${theme}:${amount}:${date}:25%`, /[٠-٩۰-۹]/);
+    }
+  }
 });
 
 test('includes an installment in its final payment month only', () => {

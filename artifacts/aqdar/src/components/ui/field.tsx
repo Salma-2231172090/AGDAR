@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
+import { toWesternDigits } from '@/features/numberFormat';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 function FieldSet({ className, ...props }: React.ComponentProps<'fieldset'>) {
@@ -207,7 +208,7 @@ function FieldError({
       <ul className="ml-4 flex list-disc flex-col gap-1">
         {errors.map(
           (error, index) =>
-            error?.message && <li key={index}>{error.message}</li>,
+            error?.message && <li key={index}>{toWesternDigits(error.message)}</li>,
         )}
       </ul>
     );

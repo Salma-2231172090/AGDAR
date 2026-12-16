@@ -1,3 +1,5 @@
+import { formatWesternDate, formatWesternNumber } from '../numberFormat';
+
 export const FILS_PER_KWD = 1_000;
 
 export const RATING_THRESHOLDS = {
@@ -131,19 +133,19 @@ export function parseKwdToFils(value: string): number | null {
 }
 
 export function formatKwd(fils: number): string {
-  return new Intl.NumberFormat('ar-KW', {
+  return formatWesternNumber(fils / FILS_PER_KWD, 'ar-KW', {
     style: 'currency',
     currency: 'KWD',
     minimumFractionDigits: 3,
     maximumFractionDigits: 3,
-  }).format(fils / FILS_PER_KWD);
+  });
 }
 
 export function formatPercent(percent: number): string {
-  return new Intl.NumberFormat('ar-KW', {
+  return `${formatWesternNumber(percent, 'ar-KW', {
     minimumFractionDigits: 1,
     maximumFractionDigits: 2,
-  }).format(percent);
+  })}%`;
 }
 
 export function totalMonthlyExpenses(expenses: Expense[]): number {
@@ -278,10 +280,10 @@ export function calculateMonthlyForecast(
 
     return {
       month,
-      monthLabel: new Intl.DateTimeFormat('ar-KW-u-ca-gregory', {
+      monthLabel: formatWesternDate(monthDate, 'ar', {
         month: 'long',
         year: 'numeric',
-      }).format(monthDate),
+      }),
       currentInstallmentsFils,
       proposedInstallmentFils,
       remainingFils,

@@ -1,3 +1,5 @@
+import { toWesternDigits } from '../numberFormat';
+
 export type Locale = 'ar' | 'en';
 
 const en: Record<string, string> = {
@@ -337,7 +339,7 @@ const en: Record<string, string> = {
 };
 
 export function translate(source: string, locale: Locale): string {
-  return locale === 'en' ? (en[source] ?? source) : source;
+  return toWesternDigits(locale === 'en' ? (en[source] ?? source) : source);
 }
 
 export const englishTranslations = en;

@@ -1,9 +1,10 @@
 'use client';
 
 import * as React from 'react';
-import { DayButton, DayPicker, getDefaultClassNames } from 'react-day-picker';
+import { DayButton, DayPicker, getDefaultClassNames, labelDayButton as defaultLabelDayButton } from 'react-day-picker';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { formatWesternNumber, toWesternDigits } from '@/features/numberFormat';
 import {
   ChevronDownIcon,
   ChevronLeftIcon,
@@ -18,6 +19,7 @@ function Calendar({
   buttonVariant = 'ghost',
   formatters,
   components,
+  labels,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>['variant'];
@@ -35,9 +37,25 @@ function Calendar({
       )}
       captionLayout={captionLayout}
       formatters={{
-        formatMonthDropdown: (date) =>
-          date.toLocaleString('default', { month: 'short' }),
         ...formatters,
+        formatDay: (date, options, dateLib) => toWesternDigits(
+          formatters?.formatDay?.(date, options, dateLib) ?? formatWesternNumber(date.getDate(), 'en-GB'),
+        ),
+        formatMonthDropdown: (date, dateLib) => toWesternDigits(
+          formatters?.formatMonthDropdown?.(date, dateLib) ?? date.toLocaleString('default', { month: 'short' }),
+        ),
+        formatYearDropdown: (date, dateLib) => toWesternDigits(
+          formatters?.formatYearDropdown?.(date, dateLib) ?? formatWesternNumber(date.getFullYear(), 'en-GB'),
+        ),
+        formatWeekNumber: (weekNumber, dateLib) => toWesternDigits(
+          formatters?.formatWeekNumber?.(weekNumber, dateLib) ?? formatWesternNumber(weekNumber, 'en-GB', { minimumIntegerDigits: 2 }),
+        ),
+      }}
+      labels={{
+        ...labels,
+        labelDayButton: (date, modifiers, options, dateLib) => toWesternDigits(
+          (labels?.labelDayButton ?? defaultLabelDayButton)(date, modifiers, options, dateLib),
+        ),
       }}
       classNames={{
         root: cn('w-fit', defaultClassNames.root),
@@ -189,7 +207,7 @@ function CalendarDayButton({
       ref={ref}
       variant="ghost"
       size="icon"
-      data-day={day.date.toLocaleDateString()}
+      data-day={toWesternDigits(day.date.toLocaleDateString())}
       data-selected-single={
         modifiers.selected &&
         !modifiers.range_start &&
