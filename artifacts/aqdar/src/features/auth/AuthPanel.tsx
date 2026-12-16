@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useLocale } from '@/features/preferences/LocaleProvider';
 import { PreferenceControls } from '@/features/preferences/PreferenceControls';
+import { toWesternDigits } from '@/features/numberFormat';
 import './AuthPanel.css';
 
 export type AuthView =
@@ -172,7 +173,7 @@ export function AuthPanel({
             {message && (
               <div className={`auth-message auth-message-${message.kind}`} role={message.kind === 'error' ? 'alert' : 'status'} aria-live="polite" data-testid={`auth-message-${message.kind}`}>
                 <span className="auth-message-mark" aria-hidden="true">{message.kind === 'error' ? '!' : '✓'}</span>
-                <span>{t(message.text)}</span>
+                <span>{toWesternDigits(t(message.text))}</span>
               </div>
             )}
             {busy && <p className="auth-busy" role="status" aria-live="polite">{busyLabel}</p>}
@@ -197,7 +198,7 @@ export function AuthPanel({
                       disabled={busy}
                       data-testid="auth-input-email"
                     />
-                    {emailError && <span className="auth-field-error" id="auth-email-error" role="alert">{t(emailError)}</span>}
+                    {emailError && <span className="auth-field-error" id="auth-email-error" role="alert">{toWesternDigits(t(emailError))}</span>}
                   </div>
                 )}
 
@@ -380,7 +381,7 @@ function PasswordField({
           {t(visible ? 'إخفاء' : 'إظهار')}
         </button>
       </div>
-      {error && <span className="auth-field-error" id={`${id}-error`} role="alert">{t(error)}</span>}
+      {error && <span className="auth-field-error" id={`${id}-error`} role="alert">{toWesternDigits(t(error))}</span>}
     </div>
   );
 }

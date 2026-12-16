@@ -530,3 +530,63 @@ html.dark .aqdar-auth .language-menu-item[aria-checked="true"] { background: #21
   .auth-header-tools { gap: 7px; }
   .auth-header-note { display: none; }
 }
+
+/* Shared AGDAR form language with a little more breathing room on small screens. */
+.aqdar-auth {
+  --auth-surface: #fff;
+  --auth-control: #fbfcfb;
+  overflow-x: clip;
+}
+.auth-header { gap: 18px; }
+.auth-brand-lockup { max-width: 158px; height: 43px; }
+.auth-card {
+  background: var(--auth-surface);
+  border-radius: 14px;
+  box-shadow: 0 12px 36px rgba(21, 54, 74, .07);
+}
+.auth-card h1 { line-height: 1.4; }
+.auth-label { color: var(--auth-ink); }
+.auth-input, .auth-password-wrap { background: var(--auth-control); }
+.auth-input:focus, .auth-password-wrap:focus-within {
+  border-color: var(--auth-teal);
+  box-shadow: 0 0 0 3px rgba(36, 155, 145, .14);
+}
+.auth-input:focus-visible { outline: none !important; }
+.auth-primary, .auth-secondary, .auth-guest-button { min-height: 49px; border-radius: 9px; }
+.auth-primary:focus-visible, .auth-secondary:focus-visible, .auth-guest-button:focus-visible,
+.auth-text-action:focus-visible, .auth-password-toggle:focus-visible, .auth-back:focus-visible,
+.auth-switch button:focus-visible, .auth-brand:focus-visible {
+  outline: 3px solid rgba(36, 155, 145, .58);
+  outline-offset: 2px;
+}
+.auth-message { border-radius: 8px; font-size: 12px; }
+.auth-account-identity { min-width: 0; }
+.auth-card-footer { font-size: 10px; }
+html.dark .aqdar-auth { --auth-surface: #1a2c32; --auth-control: #14252b; }
+html.dark .aqdar-auth .auth-label,
+html.dark .aqdar-auth .auth-account-status { color: #c4d3d7; }
+html.dark .aqdar-auth .auth-intro,
+html.dark .aqdar-auth .auth-guest-note,
+html.dark .aqdar-auth .auth-account > p,
+html.dark .aqdar-auth .auth-check-email > p { color: #afc0c6; }
+html.dark .aqdar-auth .auth-input,
+html.dark .aqdar-auth .auth-password-wrap {
+  color: var(--auth-ink);
+  background: var(--auth-control);
+  border-color: #4b646c;
+}
+html.dark .aqdar-auth .auth-password-wrap .auth-input { background: transparent; }
+html.dark .aqdar-auth .auth-primary:disabled,
+html.dark .aqdar-auth .auth-secondary:disabled,
+html.dark .aqdar-auth .auth-guest-button:disabled { opacity: .62; }
+html.dark .aqdar-auth .auth-card-footer { color: #a1b4bb; }
+@media (max-width: 760px) {
+  .auth-layout { grid-template-columns: minmax(0, 1fr); }
+  .auth-card { justify-self: center; }
+}
+@media (max-width: 480px) {
+  .aqdar-auth { padding-inline: 14px; }
+  .auth-header { height: 64px; }
+  .auth-brand-lockup { max-width: 136px; height: 38px; }
+  .auth-card { padding: 23px 18px; border-radius: 12px; }
+}

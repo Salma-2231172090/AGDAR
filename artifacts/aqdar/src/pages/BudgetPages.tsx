@@ -74,7 +74,7 @@ function Shell({ children, title, kicker, showHeading = true }: { children: Reac
       </div>
     </nav>
     {budget.saveError && <p className="page-shell form-error" role="alert" data-testid="text-budget-save-error">{t(budget.saveError)}</p>}
-    {showHeading && <section className="page-shell page-heading"><div className="section-kicker">{t(kicker)}</div><h1>{t(title)}</h1></section>}
+    {showHeading && <section className="page-shell page-heading"><div className="section-kicker">{toWesternDigits(t(kicker))}</div><h1>{t(title)}</h1></section>}
     <div className="page-shell page-content">{children}</div>
     <footer className="page-shell footer"><span className="footer-brand">{t('أقدر؟')}</span><span className="footer-note">{t('مساحتك لفهم أهدى لفلوسك.')}</span><span>{t('الكويت · الدينار الكويتي')}</span></footer>
   </main>;

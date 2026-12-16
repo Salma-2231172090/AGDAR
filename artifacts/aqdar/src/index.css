@@ -1212,3 +1212,202 @@ html.dark { color-scheme: dark; }
   .auth-header-tools { gap: 7px; }
   .auth-header-note { display: none; }
 }
+
+/* Final presentation pass: one measured rhythm across budget, account and auth surfaces. */
+.aqdar-page {
+  --surface: #fff;
+  --surface-soft: #f2f7f5;
+  --ink-soft: #526a74;
+  --control-bg: #fbfcfb;
+  background: var(--paper);
+  color: var(--ink);
+}
+.page-shell { width: min(1040px, calc(100% - 64px)); }
+.app-topbar { gap: clamp(14px, 2.4vw, 30px); }
+.brand-lockup { max-width: 158px; height: 43px; }
+.app-nav { gap: 3px; }
+.app-nav .nav-link { padding: 10px 11px; font-size: 12px; }
+.topbar-tools { flex: 0 0 auto; }
+.session-banner { line-height: 1.65; }
+.page-content { padding-bottom: 58px; }
+.page-heading { padding-top: 34px; }
+.page-heading h1 { line-height: 1.42; }
+.panel, .installments-layout > .panel, .calculation-layout > .panel, .whatif-layout > .panel {
+  background: var(--surface);
+  border-color: var(--line);
+  border-radius: 13px;
+  box-shadow: 0 5px 18px rgba(21, 54, 74, .045);
+}
+.panel-heading h2, .panel h2 { line-height: 1.45; }
+.panel-heading p, .panel > p, .field-hint { line-height: 1.85; }
+.field, .installments-layout .field, .calculation-layout .field, .whatif-layout .field { color: var(--ink-soft); }
+.field input, .field select, .money-input, .money-field .money-input,
+.expense-name-field input,
+.installments-layout .field:not(.money-field) input,
+.installments-layout .field select,
+.calculation-layout .field:not(.money-field) input,
+.calculation-layout .field select,
+.whatif-layout .field:not(.money-field) input,
+.whatif-layout .field select {
+  color: var(--ink);
+  background-color: var(--control-bg);
+  border-color: var(--field-border);
+}
+.money-field .money-value-group input { color: var(--ink); }
+.money-field > label, .expense-name-field > span { color: var(--ink); }
+.field input:focus, .field select:focus, .money-input:focus-within,
+.money-field .money-input:focus-within, .expense-name-field input:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(36, 155, 145, .14);
+}
+.button-primary, .installments-layout .button-primary, .calculation-layout .button-primary, .whatif-layout .button-primary {
+  border-radius: 9px;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.button-quiet, .installments-layout .button-quiet, .whatif-layout .button-quiet {
+  color: var(--ink);
+  border-color: var(--line);
+  background: var(--surface-soft);
+}
+.button-primary:focus-visible, .button-quiet:focus-visible, .text-button:focus-visible,
+.main-cta:focus-visible, .nav-link:focus-visible, .mobile-nav-link:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+.text-button, .text-link { color: var(--ink-soft); }
+.row-actions { flex-wrap: wrap; }
+.list-row { min-width: 0; }
+.list-row strong, .list-row span { overflow-wrap: anywhere; }
+.empty-state, .installments-layout .empty-state, .whatif-layout .empty-state {
+  color: var(--muted-ink);
+  background: var(--surface-soft);
+  border-color: var(--line);
+}
+.empty-state p { color: var(--ink); line-height: 1.7; }
+.form-error { color: #873f39; background: #fbefec; line-height: 1.8; }
+.form-success { color: #315f5c; background: var(--mint); line-height: 1.8; }
+.quiet-note { color: var(--ink-soft); background: var(--surface-soft); line-height: 1.9; }
+.summary-strip { background: var(--surface); }
+.summary-strip > div { overflow-wrap: anywhere; }
+.summary-strip > div:not(.summary-remaining) strong { font-variant-numeric: tabular-nums; }
+.option-card, .forecast-card, .installment-entry { background: var(--surface); }
+.reason-block, .option-rating, .option-final-month { color: var(--ink); background: var(--surface-soft); }
+.reason-block p, .forecast-card > div > span { color: var(--ink-soft); }
+.data-table { min-width: 650px; }
+.data-table thead th { color: var(--ink-soft); background: var(--surface-soft); }
+.forecast-table-wrap { max-width: 100%; overscroll-behavior-inline: contain; }
+.rating-badge { line-height: 1.45; }
+.delete-confirmation { border-radius: 8px; }
+.preference-controls { flex: 0 0 auto; }
+.language-menu { box-shadow: 0 12px 28px rgba(21, 54, 74, .12); }
+.not-found-page { min-height: 100dvh; padding: 24px; }
+.not-found-page [data-slot="card"] {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+  box-shadow: 0 12px 34px rgba(21, 54, 74, .08);
+}
+.not-found-page [data-slot="card-content"] { padding: 28px; }
+.not-found-page h1 { line-height: 1.5; }
+.not-found-page svg { flex: 0 0 auto; color: var(--teal); }
+
+.dark .aqdar-page { --surface: #1a2c32; --surface-soft: #20383d; --ink-soft: #b4c5ca; --control-bg: #14252b; }
+.dark .aqdar-page .panel,
+.dark .aqdar-page .installments-layout > .panel,
+.dark .aqdar-page .calculation-layout > .panel,
+.dark .aqdar-page .whatif-layout > .panel,
+.dark .aqdar-page .option-card,
+.dark .aqdar-page .forecast-card,
+.dark .aqdar-page .installment-entry { background: var(--surface); border-color: var(--line); }
+.dark .aqdar-page .panel-heading h2,
+.dark .aqdar-page .panel h2,
+.dark .aqdar-page .list-row strong,
+.dark .aqdar-page .installment-entry .list-row strong,
+.dark .aqdar-page .installment-entry .row-amount > .money,
+.dark .aqdar-page .option-title,
+.dark .aqdar-page .option-payment strong,
+.dark .aqdar-page .forecast-card h3,
+.dark .aqdar-page .empty-state p { color: var(--ink); }
+.dark .aqdar-page .panel-heading p,
+.dark .aqdar-page .panel > p,
+.dark .aqdar-page .list-row span,
+.dark .aqdar-page .field,
+.dark .aqdar-page .field-hint,
+.dark .aqdar-page .option-payment,
+.dark .aqdar-page .reason-block p { color: var(--ink-soft); }
+.dark .aqdar-page .installments-layout .panel-heading,
+.dark .aqdar-page .calculation-layout .panel-heading,
+.dark .aqdar-page .whatif-layout .panel-heading { border-color: var(--line); }
+.dark .aqdar-page .field input,
+.dark .aqdar-page .field select,
+.dark .aqdar-page .money-input,
+.dark .aqdar-page .money-field .money-input,
+.dark .aqdar-page .expense-name-field input,
+.dark .aqdar-page .installments-layout .field:not(.money-field) input,
+.dark .aqdar-page .installments-layout .field select,
+.dark .aqdar-page .calculation-layout .field:not(.money-field) input,
+.dark .aqdar-page .calculation-layout .field select,
+.dark .aqdar-page .whatif-layout .field:not(.money-field) input,
+.dark .aqdar-page .whatif-layout .field select {
+  color: var(--ink);
+  background: var(--control-bg);
+  border-color: var(--field-border);
+}
+.dark .aqdar-page .money-field .money-value-group input { color: var(--ink); background: transparent; }
+.dark .aqdar-page .money-field > label,
+.dark .aqdar-page .expense-name-field > span { color: var(--ink); }
+.dark .aqdar-page .button-quiet,
+.dark .aqdar-page .installments-layout .button-quiet,
+.dark .aqdar-page .whatif-layout .button-quiet {
+  color: var(--ink);
+  background: #22363c;
+  border-color: var(--line);
+}
+.dark .aqdar-page .installments-layout .installment-entry .text-button,
+.dark .aqdar-page .whatif-layout .option-card .text-button { color: var(--ink); background: #20383d; border-color: var(--line); }
+.dark .aqdar-page .form-error { color: #ffc0b8; background: #472d2c; }
+.dark .aqdar-page .form-success { color: #c7e5df; background: #1b393b; }
+.dark .aqdar-page .delete-confirmation { color: var(--ink); background: #422d2c; border-color: #8d4e49; }
+.dark .aqdar-page .danger-confirm { color: #ffc2b8; background: #472d2c; border-color: #8d4e49; }
+.dark .aqdar-page .quiet-note { color: var(--ink-soft); background: #1b393b; }
+.dark .aqdar-page .data-table thead th { color: var(--ink-soft); background: #20383d; }
+.dark .aqdar-page .data-table th, .dark .aqdar-page .data-table td { color: var(--ink); border-color: var(--line); }
+.dark .aqdar-page .mobile-bottom-nav { background: rgba(16, 29, 34, .97); border-color: var(--line); }
+.dark .aqdar-page .mobile-nav-link { color: #afc0c6; }
+.dark .aqdar-page .mobile-nav-link.is-active { color: #dff7f2; }
+.dark .aqdar-page .not-found-page { background: var(--paper); }
+
+@media (max-width: 900px) {
+  .page-shell { width: min(100% - 48px, 760px); }
+  .app-nav .nav-link { padding-inline: 9px; }
+}
+@media (max-width: 700px) {
+  .page-shell { width: calc(100% - 34px); }
+  .page-content { padding-bottom: 108px; }
+  .footer { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
+  .summary-strip > div:not(.summary-remaining) strong { font-size: clamp(10px, 2.9vw, 12px); }
+  .workspace-grid { gap: 13px; }
+  .home-setup > .panel { padding: 17px 14px; }
+  .installment-entry .list-row { width: 100%; }
+  .installment-entry .commitment-row > div:first-child { width: 100%; }
+  .option-grid { grid-template-columns: minmax(0, 1fr); }
+  .forecast-panel { overflow: hidden; }
+  .forecast-card { min-width: 0; }
+}
+@media (max-width: 400px) {
+  .page-shell { width: calc(100% - 28px); }
+  .session-banner { padding-inline: 10px; font-size: 9px; }
+  .brand-lockup { height: 38px; max-width: 140px; }
+  .topbar-tools { gap: 5px; }
+  .preference-language-button { padding-inline: 7px; font-size: 11px; }
+  .preference-theme-button { width: 32px; min-height: 32px; }
+  .summary-strip > div:not(.summary-remaining) { padding-inline: 5px; }
+  .summary-strip > div:not(.summary-remaining) strong { font-size: 10px; }
+  .home-setup > .panel, .installments-layout > .panel,
+  .calculation-layout > .panel, .whatif-layout > .panel { padding: 15px 12px; }
+  .money-field .money-stepper-button { width: 30px; height: 30px; flex-basis: 30px; }
+  .money-field .money-input { gap: 7px; padding-inline: 7px; }
+  .auth-header { gap: 10px; }
+}
