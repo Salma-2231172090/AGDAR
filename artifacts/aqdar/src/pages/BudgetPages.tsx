@@ -105,8 +105,8 @@ function MoneyInput({ label, value, onChange, testId, required = true, withStepp
       <input id={testId} inputMode="decimal" type="number" min="0" step="0.001" value={value} onChange={(event) => onChange(event.target.value)} required={required} data-testid={testId} />
       <b>د.ك</b>
       {withSteppers && <span className="money-stepper">
-        <button type="button" className="money-stepper-button" aria-label={`زيادة ${label} بمقدار 0.001 د.ك`} onClick={() => adjustByFils(1)} data-testid={`${testId}-increment`}>+</button>
-        <button type="button" className="money-stepper-button" aria-label={`تقليل ${label} بمقدار 0.001 د.ك`} onClick={() => adjustByFils(-1)} data-testid={`${testId}-decrement`}>−</button>
+        <button type="button" className="money-stepper-button" aria-label={`زيادة ${label} بمقدار 1.000 د.ك`} onClick={() => adjustByFils(FILS_PER_KWD)} data-testid={`${testId}-increment`}>+</button>
+        <button type="button" className="money-stepper-button" aria-label={`تقليل ${label} بمقدار 1.000 د.ك`} onClick={() => adjustByFils(-FILS_PER_KWD)} data-testid={`${testId}-decrement`}>−</button>
       </span>}
     </div>
   </div>;

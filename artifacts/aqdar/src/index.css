@@ -571,8 +571,8 @@
 .summary-remaining strong { font-size: clamp(40px, 6vw, 54px); line-height: 1.15; }
 .summary-remaining strong .money { font-size: 1em; }
 .home-primary-cta { width: 100%; min-height: 52px; margin-bottom: 16px; border-radius: 12px; }
-.home-setup.step-salary { grid-template-columns: minmax(0, 1fr); }
-.home-setup.step-salary .salary-panel { grid-column: 1 / -1; }
+.home-setup { display: flex; flex-direction: column; align-items: stretch; gap: 16px; width: min(640px, 100%); margin-inline: auto; }
+.home-setup > .salary-panel, .home-setup > .expenses-panel { width: 100%; }
 .home-setup .is-first-step { border-color: #BDD8D4; box-shadow: 0 10px 28px rgba(36, 155, 145, .08); }
 .home-setup .is-first-step .panel-heading h2 { font-size: 23px; }
 .expenses-panel .empty-state { min-height: 46px; }
