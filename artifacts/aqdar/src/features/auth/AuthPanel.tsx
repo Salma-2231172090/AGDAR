@@ -127,8 +127,7 @@ export function AuthPanel({
       <div className="auth-frame">
         <header className="auth-header">
           <button className="auth-brand" type="button" onClick={() => onNavigate('welcome')} aria-label="العودة إلى أقدر؟">
-            <span className="auth-brand-mark" aria-hidden="true">؟</span>
-            <span>أقدر؟</span>
+            <img className="auth-brand-lockup" src="/brand-lockup.png" alt="" />
           </button>
           <span className="auth-header-note"><span className="auth-note-dot" aria-hidden="true" /> مساحة مالية لك، وبس</span>
         </header>

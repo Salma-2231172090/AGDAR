@@ -39,16 +39,7 @@
   font: 750 22px var(--app-font-sans, sans-serif);
   cursor: pointer;
 }
-.auth-brand-mark {
-  width: 37px;
-  height: 37px;
-  display: grid;
-  place-items: center;
-  color: #f7f8f6;
-  background: var(--auth-ink);
-  border-radius: 12px 12px 4px 12px;
-  font-size: 20px;
-}
+.auth-brand-lockup { display: block; height: 46px; width: auto; object-fit: contain; }
 .auth-header-note {
   display: flex;
   align-items: center;

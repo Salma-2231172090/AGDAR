@@ -47,7 +47,9 @@ function Shell({ children, title, kicker, showHeading = true }: { children: Reac
       <span className="session-indicator" aria-hidden="true" /> {sessionNotice}
     </div>
     <header className="page-shell app-topbar">
-      <Link href="/" className="brand" aria-label="أقدر؟"><span className="brand-mark" aria-hidden="true">؟</span><span className="brand-name">أقدر؟</span></Link>
+      <Link href="/" className="brand" aria-label="أقدر؟">
+        <img className="brand-lockup" src="/brand-lockup.png" alt="" />
+      </Link>
       <nav className="app-nav" aria-label="التنقل الرئيسي">{links.map(([href, label]) => <Link key={href} href={href} className={`nav-link ${path === href ? 'is-active' : ''}`} data-testid={`link-nav-${href === '/' ? 'home' : href.slice(1)}`}>{label}</Link>)}<Link href="/account" className={`nav-link ${path === '/account' ? 'is-active' : ''}`} data-testid="link-nav-account">{accountLabel}</Link></nav>
       <span className="top-note"><span className="top-note-dot" aria-hidden="true" /> مساحة مالية لك، وبس</span>
     </header>
