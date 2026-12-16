@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react';
+import { useLocale } from '@/features/preferences/LocaleProvider';
+import { PreferenceControls } from '@/features/preferences/PreferenceControls';
 import './AuthPanel.css';
 
 export type AuthView =
@@ -51,6 +53,7 @@ export function AuthPanel({
   message,
   fieldErrors = {},
 }: AuthPanelProps) {
+  const { locale, dir, t } = useLocale();
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -120,53 +123,56 @@ export function AuthPanel({
   const emailError = fieldErrors.email || localErrors.email;
   const passwordError = fieldErrors.password || localErrors.password;
   const confirmationError = fieldErrors.confirmPassword || localErrors.confirmPassword;
-  const busyLabel = busy ? 'جارٍ تنفيذ طلبك…' : '';
+  const busyLabel = busy ? t('جارٍ تنفيذ طلبك…') : '';
 
   return (
-    <main className="aqdar-auth" dir="rtl" lang="ar">
+    <main className="aqdar-auth" dir={dir} lang={locale}>
       <div className="auth-frame">
         <header className="auth-header">
-          <button className="auth-brand" type="button" onClick={() => onNavigate('welcome')} aria-label="العودة إلى أقدر؟">
+          <button className="auth-brand" type="button" onClick={() => onNavigate('welcome')} aria-label={t('العودة إلى أقدر؟')}>
             <img className="auth-brand-lockup" src="/brand-lockup.png" alt="" />
           </button>
-          <span className="auth-header-note"><span className="auth-note-dot" aria-hidden="true" /> مساحة مالية لك، وبس</span>
+          <div className="auth-header-tools">
+            <span className="auth-header-note"><span className="auth-note-dot" aria-hidden="true" /> {t('مساحة مالية لك، وبس')}</span>
+            <PreferenceControls />
+          </div>
         </header>
 
         <div className="auth-layout">
-          <aside className="auth-aside" aria-label="عن أقدر">
+          <aside className="auth-aside" aria-label={t('عن أقدر')}>
             <div className="auth-aside-art" aria-hidden="true">
               <div className="auth-ring auth-ring-one" />
               <div className="auth-ring auth-ring-two" />
               <div className="auth-ledger">
-                <span className="auth-ledger-kicker">دفتر الشهر</span>
+                <span className="auth-ledger-kicker">{t('دفتر الشهر')}</span>
                 <span className="auth-ledger-rule" />
                 <span className="auth-ledger-line auth-ledger-line-wide" />
                 <span className="auth-ledger-line" />
                 <span className="auth-ledger-line auth-ledger-line-short" />
-                <span className="auth-ledger-stamp">على راحتك</span>
+                <span className="auth-ledger-stamp">{t('على راحتك')}</span>
               </div>
             </div>
-            <span className="auth-aside-index">الكويت · د.ك</span>
-            <p className="auth-aside-copy">فهم أوضح،<br /><strong>من أرقامك أنت.</strong></p>
-            <p className="auth-aside-small">«أقدر؟» مساحة للتوعية المالية الشخصية، وليست توصية ائتمانية.</p>
+            <span className="auth-aside-index">{t('الكويت · الدينار الكويتي')}</span>
+            <p className="auth-aside-copy">{t('فهم أوضح،')}<br /><strong>{t('من أرقامك أنت.')}</strong></p>
+            <p className="auth-aside-small">{t('«أقدر؟» مساحة للتوعية المالية الشخصية، وليست توصية ائتمانية.')}</p>
           </aside>
 
           <section className="auth-card" aria-labelledby="auth-title">
             <div className="auth-card-top">
-              <span className="auth-kicker">{content.kicker}</span>
+              <span className="auth-kicker">{t(content.kicker)}</span>
               {view !== 'welcome' && view !== 'account' && (
                 <button className="auth-back" type="button" onClick={() => onNavigate(view === 'check-email' ? 'sign-in' : 'welcome')}>
-                  <span aria-hidden="true">→</span> رجوع
+                  <span aria-hidden="true">→</span> {t('رجوع')}
                 </button>
               )}
             </div>
-            <h1 id="auth-title">{content.title}</h1>
-            <p className="auth-intro">{content.description}</p>
+            <h1 id="auth-title">{t(content.title)}</h1>
+            <p className="auth-intro">{t(content.description)}</p>
 
             {message && (
               <div className={`auth-message auth-message-${message.kind}`} role={message.kind === 'error' ? 'alert' : 'status'} aria-live="polite" data-testid={`auth-message-${message.kind}`}>
                 <span className="auth-message-mark" aria-hidden="true">{message.kind === 'error' ? '!' : '✓'}</span>
-                <span>{message.text}</span>
+                <span>{t(message.text)}</span>
               </div>
             )}
             {busy && <p className="auth-busy" role="status" aria-live="polite">{busyLabel}</p>}
@@ -175,7 +181,7 @@ export function AuthPanel({
               <form className="auth-form" noValidate onSubmit={submit} aria-busy={busy}>
                 {needsEmail && (
                   <div className="auth-field-group">
-                    <label className="auth-label" htmlFor="auth-email">البريد الإلكتروني</label>
+                    <label className="auth-label" htmlFor="auth-email">{t('البريد الإلكتروني')}</label>
                     <input
                       id="auth-email"
                       className={`auth-input ${emailError ? 'has-error' : ''}`}
@@ -191,7 +197,7 @@ export function AuthPanel({
                       disabled={busy}
                       data-testid="auth-input-email"
                     />
-                    {emailError && <span className="auth-field-error" id="auth-email-error" role="alert">{emailError}</span>}
+                    {emailError && <span className="auth-field-error" id="auth-email-error" role="alert">{t(emailError)}</span>}
                   </div>
                 )}
 
@@ -226,19 +232,19 @@ export function AuthPanel({
                 )}
 
                 {view === 'guest-email' && (
-                  <p className="auth-form-hint">إضافة بريدك تبدأ خطوة التحقق. يظل الوصول كضيف مؤقتًا، ولا يمكن ضمان استعادة بيانات الجلسة إذا انتهت أو فُقدت.</p>
+                  <p className="auth-form-hint">{t('إضافة بريدك تبدأ خطوة التحقق. يظل الوصول كضيف مؤقتًا، ولا يمكن ضمان استعادة بيانات الجلسة إذا انتهت أو فُقدت.')}</p>
                 )}
                 {view === 'set-password' && (
-                  <p className="auth-form-hint">استخدم كلمة مرور جديدة لحسابك. لا تشاركها مع أحد.</p>
+                  <p className="auth-form-hint">{t('استخدم كلمة مرور جديدة لحسابك. لا تشاركها مع أحد.')}</p>
                 )}
                 <button className="auth-primary" type="submit" disabled={busy} data-testid="auth-submit">
-                  {busy ? 'لحظة من فضلك' : content.submitLabel}
+                  {busy ? t('لحظة من فضلك') : t(content.submitLabel)}
                   {!busy && <span aria-hidden="true">←</span>}
                 </button>
 
                 {view === 'sign-in' && (
                   <button className="auth-text-action" type="button" onClick={() => onNavigate('password-reset')} disabled={busy}>
-                    نسيت كلمة المرور؟
+                    {t('نسيت كلمة المرور؟')}
                   </button>
                 )}
               </form>
@@ -247,26 +253,26 @@ export function AuthPanel({
             {view === 'welcome' && (
               <div className="auth-actions">
                 <button className="auth-primary" type="button" onClick={() => onNavigate('sign-up')} disabled={busy} data-testid="auth-go-sign-up">
-                  إنشاء حساب دائم <span aria-hidden="true">←</span>
+                  {t('إنشاء حساب دائم')} <span aria-hidden="true">←</span>
                 </button>
                 <button className="auth-secondary" type="button" onClick={() => onNavigate('sign-in')} disabled={busy} data-testid="auth-go-sign-in">
-                  تسجيل الدخول
+                  {t('تسجيل الدخول')}
                 </button>
-                <div className="auth-action-divider"><span>أو</span></div>
+                <div className="auth-action-divider"><span>{t('أو')}</span></div>
                 <button className="auth-guest-button" type="button" onClick={() => { if (!busy) void onContinueAsGuest(); }} disabled={busy} data-testid="auth-continue-guest">
-                  المتابعة كضيف <span aria-hidden="true">←</span>
+                  {t('المتابعة كضيف')} <span aria-hidden="true">←</span>
                 </button>
-                <p className="auth-guest-note">الدخول كضيف مؤقت. قد تفقد الوصول إذا سجلت الخروج أو حُذفت بيانات المتصفح أو فُقدت الجلسة؛ إعادة التحميل وحدها لا تحذف البيانات.</p>
+                <p className="auth-guest-note">{t('الدخول كضيف مؤقت. قد تفقد الوصول إذا سجلت الخروج أو حُذفت بيانات المتصفح أو فُقدت الجلسة؛ إعادة التحميل وحدها لا تحذف البيانات.')}</p>
               </div>
             )}
 
             {view === 'check-email' && (
               <div className="auth-check-email">
                 <div className="auth-check-icon" aria-hidden="true"><span /></div>
-                <p>افتح رسالة البريد واتبع رابط التحقق. ستنتقل الصفحة تلقائيًا إلى الخطوة التالية بعد عودتك. لإكمال ربط الضيف، استخدم الجهاز والمتصفح اللذين بدأت منهما التجربة.</p>
+                <p>{t('افتح رسالة البريد واتبع رابط التحقق. ستنتقل الصفحة تلقائيًا إلى الخطوة التالية بعد عودتك. لإكمال ربط الضيف، استخدم الجهاز والمتصفح اللذين بدأت منهما التجربة.')}</p>
                 {email && <span className="auth-email-chip" dir="ltr">{email}</span>}
                 <button className="auth-secondary" type="button" onClick={() => onNavigate(session === 'anonymous' ? 'account' : 'sign-in')} disabled={busy}>
-                  {session === 'anonymous' ? 'العودة إلى الميزانية' : 'العودة لتسجيل الدخول'}
+                  {t(session === 'anonymous' ? 'العودة إلى الميزانية' : 'العودة لتسجيل الدخول')}
                 </button>
               </div>
             )}
@@ -275,34 +281,34 @@ export function AuthPanel({
               <div className="auth-account">
                 {session === 'visitor' ? (
                   <>
-                    <div className="auth-account-status"><span className="auth-status-mark auth-status-empty" aria-hidden="true">—</span><span>لا توجد جلسة مفتوحة</span></div>
-                    <p>سجّل الدخول أو ابدأ كضيف للوصول إلى مساحة الميزانية.</p>
-                    <button className="auth-primary" type="button" onClick={() => onNavigate('sign-in')} disabled={busy}>تسجيل الدخول <span aria-hidden="true">←</span></button>
-                    <button className="auth-secondary" type="button" onClick={() => { if (!busy) void onContinueAsGuest(); }} disabled={busy}>المتابعة كضيف</button>
+                    <div className="auth-account-status"><span className="auth-status-mark auth-status-empty" aria-hidden="true">—</span><span>{t('لا توجد جلسة مفتوحة')}</span></div>
+                    <p>{t('سجّل الدخول أو ابدأ كضيف للوصول إلى مساحة الميزانية.')}</p>
+                    <button className="auth-primary" type="button" onClick={() => onNavigate('sign-in')} disabled={busy}>{t('تسجيل الدخول')} <span aria-hidden="true">←</span></button>
+                    <button className="auth-secondary" type="button" onClick={() => { if (!busy) void onContinueAsGuest(); }} disabled={busy}>{t('المتابعة كضيف')}</button>
                   </>
                 ) : (
                   <>
                     <div className="auth-account-status">
                       <span className={`auth-status-mark ${session === 'permanent' ? 'auth-status-permanent' : 'auth-status-guest'}`} aria-hidden="true">{session === 'permanent' ? '✓' : '·'}</span>
-                      <span>{session === 'permanent' ? 'حساب دائم' : 'وصول ضيف مؤقت'}</span>
+                      <span>{t(session === 'permanent' ? 'حساب دائم' : 'وصول ضيف مؤقت')}</span>
                     </div>
                     <div className="auth-account-identity">
                       <span className="auth-avatar" aria-hidden="true">{(displayName || email || 'أ').trim().slice(0, 1)}</span>
                       <div>
                         {displayName && <strong>{displayName}</strong>}
-                        <span dir="ltr">{email || (session === 'anonymous' ? 'بدون بريد مرتبط' : '')}</span>
+                        <span dir="ltr">{email || (session === 'anonymous' ? t('بدون بريد مرتبط') : '')}</span>
                       </div>
                     </div>
                     {session === 'anonymous' ? (
                       <>
-                        <p>هذا وصول مؤقت كضيف. لبدء ربط بريد والتحقق منه، استخدم الخطوة التالية. قد تفقد الوصول إذا سجلت الخروج أو حُذفت بيانات المتصفح أو فُقدت الجلسة؛ إعادة التحميل وحدها لا تحذف البيانات.</p>
-                        <button className="auth-primary" type="button" onClick={() => onNavigate('guest-email')} disabled={busy}>إضافة بريد والتحقق منه <span aria-hidden="true">←</span></button>
+                        <p>{t('هذا وصول مؤقت كضيف. لبدء ربط بريد والتحقق منه، استخدم الخطوة التالية. قد تفقد الوصول إذا سجلت الخروج أو حُذفت بيانات المتصفح أو فُقدت الجلسة؛ إعادة التحميل وحدها لا تحذف البيانات.')}</p>
+                        <button className="auth-primary" type="button" onClick={() => onNavigate('guest-email')} disabled={busy}>{t('إضافة بريد والتحقق منه')} <span aria-hidden="true">←</span></button>
                       </>
                     ) : (
-                      <p>إدارة حسابك من هنا. «أقدر؟» للتوعية وفهم الميزانية الشخصية فقط.</p>
+                      <p>{t('إدارة حسابك من هنا. «أقدر؟» للتوعية وفهم الميزانية الشخصية فقط.')}</p>
                     )}
                     <button className="auth-secondary" type="button" onClick={() => { if (!busy) void onSignOut(); }} disabled={busy} data-testid="auth-sign-out">
-                      {busy ? 'جارٍ تسجيل الخروج…' : 'تسجيل الخروج'}
+                      {busy ? t('جارٍ تسجيل الخروج…') : t('تسجيل الخروج')}
                     </button>
                   </>
                 )}
@@ -310,17 +316,17 @@ export function AuthPanel({
             )}
 
             {view === 'sign-up' && (
-              <p className="auth-switch">لديك حساب؟ <button type="button" onClick={() => onNavigate('sign-in')} disabled={busy}>سجّل الدخول</button></p>
+              <p className="auth-switch">{t('لديك حساب؟')} <button type="button" onClick={() => onNavigate('sign-in')} disabled={busy}>{t('سجّل الدخول')}</button></p>
             )}
             {view === 'sign-in' && (
-              <p className="auth-switch">ما عندك حساب؟ <button type="button" onClick={() => onNavigate('sign-up')} disabled={busy}>أنشئ حسابًا</button></p>
+              <p className="auth-switch">{t('ما عندك حساب؟')} <button type="button" onClick={() => onNavigate('sign-up')} disabled={busy}>{t('أنشئ حسابًا')}</button></p>
             )}
             {view === 'password-reset' && (
-              <p className="auth-switch">تذكرت كلمة المرور؟ <button type="button" onClick={() => onNavigate('sign-in')} disabled={busy}>العودة للدخول</button></p>
+              <p className="auth-switch">{t('تذكرت كلمة المرور؟')} <button type="button" onClick={() => onNavigate('sign-in')} disabled={busy}>{t('العودة للدخول')}</button></p>
             )}
             <footer className="auth-card-footer">
-              <span>أقدر؟</span>
-              <span>الكويت · الدينار الكويتي</span>
+              <span>{t('أقدر؟')}</span>
+              <span>{t('الكويت · الدينار الكويتي')}</span>
             </footer>
           </section>
         </div>
@@ -352,9 +358,10 @@ function PasswordField({
   disabled: boolean;
   testId: string;
 }) {
+  const { t } = useLocale();
   return (
     <div className="auth-field-group">
-      <label className="auth-label" htmlFor={id}>{label}</label>
+      <label className="auth-label" htmlFor={id}>{t(label)}</label>
       <div className={`auth-password-wrap ${error ? 'has-error' : ''}`}>
         <input
           id={id}
@@ -369,11 +376,11 @@ function PasswordField({
           disabled={disabled}
           data-testid={testId}
         />
-        <button className="auth-password-toggle" type="button" onClick={onToggle} disabled={disabled} aria-label={visible ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'} aria-pressed={visible}>
-          {visible ? 'إخفاء' : 'إظهار'}
+        <button className="auth-password-toggle" type="button" onClick={onToggle} disabled={disabled} aria-label={t(visible ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور')} aria-pressed={visible}>
+          {t(visible ? 'إخفاء' : 'إظهار')}
         </button>
       </div>
-      {error && <span className="auth-field-error" id={`${id}-error`} role="alert">{error}</span>}
+      {error && <span className="auth-field-error" id={`${id}-error`} role="alert">{t(error)}</span>}
     </div>
   );
 }

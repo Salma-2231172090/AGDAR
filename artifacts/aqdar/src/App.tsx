@@ -10,6 +10,7 @@ import { ForecastPage, HomePage, InstallmentsPage, NewInstallmentPage, WhatIfPag
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { AuthPanel, type AuthView } from '@/features/auth/AuthPanel';
 import { useEffect } from 'react';
+import { useLocale } from '@/features/preferences/LocaleProvider';
 
 const queryClient = new QueryClient();
 
@@ -25,6 +26,7 @@ function Router() {
 
 function AuthenticatedRoutes() {
   const auth = useAuth();
+  const { locale, dir, t } = useLocale();
   const [path, setLocation] = useLocation();
   const specialView = auth.view === 'check-email' || auth.view === 'set-password';
   const showAccount = path === '/account' || path === '/auth';
@@ -37,9 +39,9 @@ function AuthenticatedRoutes() {
 
   if (auth.loading) {
     return (
-      <main className="aqdar-page" dir="rtl" lang="ar">
+      <main className="aqdar-page" dir={dir} lang={locale}>
         <div className="page-shell" style={{ paddingBlock: '20vh', textAlign: 'center' }}>
-          أقدر؟ · جارٍ التحقق من جلسة الحساب…
+          {t('أقدر؟')} · {t('جارٍ التحقق من جلسة الحساب…')}
         </div>
       </main>
     );
@@ -105,23 +107,24 @@ function AuthenticatedRoutes() {
 
 function BudgetRoutes() {
   const budget = useBudgetSession();
+  const { locale, dir, t } = useLocale();
   if (budget.loading) {
     return (
-      <main className="aqdar-page" dir="rtl" lang="ar">
+      <main className="aqdar-page" dir={dir} lang={locale}>
         <div className="page-shell" style={{ paddingBlock: '20vh', textAlign: 'center' }}>
-          أقدر؟ · جارٍ تحميل بيانات ميزانيتك…
+          {t('أقدر؟')} · {t('جارٍ تحميل بيانات ميزانيتك…')}
         </div>
       </main>
     );
   }
   if (budget.loadError) {
     return (
-      <main className="aqdar-page" dir="rtl" lang="ar">
+      <main className="aqdar-page" dir={dir} lang={locale}>
         <section className="page-shell panel" style={{ marginBlock: '15vh' }}>
-          <h1>تعذر تحميل بيانات الميزانية</h1>
-          <p role="alert">{budget.loadError}</p>
+          <h1>{t('تعذر تحميل بيانات الميزانية')}</h1>
+          <p role="alert">{t(budget.loadError)}</p>
           <button className="button-primary" type="button" onClick={() => void budget.reload()}>
-            إعادة المحاولة
+            {t('إعادة المحاولة')}
           </button>
         </section>
       </main>
@@ -146,15 +149,18 @@ function RoutedErrorBoundary({ children }: { children: ReactNode }) {
 }
 
 function App() {
+  const { locale } = useLocale();
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-          <Router />
-        </WouterRouter>
-        <Toaster />
-      </TooltipProvider>
-    </QueryClientProvider>
+    <div className="app-root" data-locale={locale}>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+            <Router />
+          </WouterRouter>
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </div>
   );
 }
 

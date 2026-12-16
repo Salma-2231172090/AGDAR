@@ -154,3 +154,59 @@ mtime_ms = 1797447265623
 storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:485db8ad-cec0-47c9-b383-77cbd8786532/21df26bc-8d3c-4286-ab83-4f4c9224d8e0/f4933ce9-689c-4cc0-aa26-bc3474b276d7"
 storage_version_token = "1797447390075468"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "Ffu1GwNxzQ2rQLT-9dd6f"
+uri = "file://generated-artifacts/agdar-ux-qa/01-arabic-light-mobile.png"
+type = "image"
+title = "AGDAR — العربية والوضع الفاتح"
+description = "معاينة شاشة الدخول على الهاتف."
+logical_id = "7ba7b67a-7339-4dc0-9800-ef7b8aa0de29"
+content_hash = "sha256:3efbc83f955c31b208b4155ed030e1dfb083259c2d186b8638a8113b677363b1"
+size = 89544
+mtime_ms = 1797448773275
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:485db8ad-cec0-47c9-b383-77cbd8786532/7ba7b67a-7339-4dc0-9800-ef7b8aa0de29/6ec20a6c-2131-48f3-9b0b-c022210367e0"
+storage_version_token = "1797448906169486"
+content_type = "image/png"
+
+[[outputs]]
+id = "wyH3rA7c6NAP39wFLR-Nn"
+uri = "file://generated-artifacts/agdar-ux-qa/02-english-light-mobile.png"
+type = "image"
+title = "AGDAR — English light mode"
+description = "English UI and left-to-right layout on a 402px viewport."
+logical_id = "5e720509-87a4-4435-83aa-0a4c0f7e8bc0"
+content_hash = "sha256:93f257a570c89d257c55ffbf3905ee3a819b61331b29da3399f14525e0cfe8dd"
+size = 94519
+mtime_ms = 1797448773635
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:485db8ad-cec0-47c9-b383-77cbd8786532/5e720509-87a4-4435-83aa-0a4c0f7e8bc0/a0ab2eaa-566f-4711-b3af-a8f9df7ac5af"
+storage_version_token = "1797448907471052"
+content_type = "image/png"
+
+[[outputs]]
+id = "s8uF0J-CHvvrVZ3_2K8jz"
+uri = "file://generated-artifacts/agdar-ux-qa/03-english-dark-mobile.png"
+type = "image"
+title = "AGDAR — English dark mode"
+description = "Final mobile preview with the adjusted contrast and brand mark."
+logical_id = "00aecf88-accb-46aa-8eb1-47f7e31a6e49"
+content_hash = "sha256:ad92bf0229f3a7b4c94952d125f0b32b68cf990c44f7eece2ea1b10645310e35"
+size = 84289
+mtime_ms = 1797449051826
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:485db8ad-cec0-47c9-b383-77cbd8786532/00aecf88-accb-46aa-8eb1-47f7e31a6e49/c77dfcd5-c053-4063-bc60-b7b6d0976195"
+storage_version_token = "1797449063861114"
+content_type = "image/png"
+
+[[outputs]]
+id = "_xjZsNlkD9BIjAiLyuXN3"
+uri = "file://generated-artifacts/agdar-ux-qa/07-english-dark-signup-desktop.png"
+type = "image"
+title = "AGDAR — Desktop dark signup"
+description = "Final 1440px English signup preview with the dark theme."
+logical_id = "65ea1757-2216-4caf-b29d-178567811e9f"
+content_hash = "sha256:6572b5487481831251e5a1dc0e132159c1e334d8db7e38cee7fe07b0e913e803"
+size = 204792
+mtime_ms = 1797449052286
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:485db8ad-cec0-47c9-b383-77cbd8786532/65ea1757-2216-4caf-b29d-178567811e9f/13dd5250-369a-4c9d-8241-35fbd20397bd"
+storage_version_token = "1797449065146422"
+content_type = "image/png"
