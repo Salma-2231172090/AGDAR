@@ -14,3 +14,31 @@ mtime_ms = 1797274472297
 storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:485db8ad-cec0-47c9-b383-77cbd8786532/095cdcad-747c-4091-bcc1-45e979589556/9baee01f-0158-4bbf-a7e7-ea8e18e20c56"
 storage_version_token = "1797347655625459"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "llRAn-d-BA6I1DahmIcCF"
+uri = "file://.local/previews/agdar-home-402.png"
+type = "image"
+title = "معاينة AGDAR على الهاتف · 402px"
+description = "الرئيسية بعد جمع الرقم والعملة، ومجموعة أزرار التحكم، وترتيب حقول المصروف عمودياً."
+logical_id = "45f42d0a-f4a9-4aa9-aeb9-09672cd21615"
+content_hash = "sha256:2ad24bc9a0ddf820d4fe252f4ad14ac0878de3877ecca67bc88c2e2a8a864bf6"
+size = 303561
+mtime_ms = 1797441313555
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:485db8ad-cec0-47c9-b383-77cbd8786532/45f42d0a-f4a9-4aa9-aeb9-09672cd21615/9267a6cb-3923-461f-958e-a0c8359e5d6c"
+storage_version_token = "1797441478390916"
+content_type = "image/png"
+
+[[outputs]]
+id = "ahz_j22pM4ICark98NUVb"
+uri = "file://.local/previews/agdar-home-1440.png"
+type = "image"
+title = "معاينة AGDAR على الكمبيوتر · 1440px"
+description = "الرئيسية بعد التعديل، مع حاوية 640px وأزرار حفظ كاملة العرض."
+logical_id = "b90de399-2def-4d17-bd67-60dc9bfe073c"
+content_hash = "sha256:d93ee1ee5b5de9fb9afbf6cbf2381e3a0116f2a5723c43572db8f4a2a7ddf81e"
+size = 558016
+mtime_ms = 1797441314079
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:485db8ad-cec0-47c9-b383-77cbd8786532/b90de399-2def-4d17-bd67-60dc9bfe073c/db0345f8-58f7-4635-8186-c7e39b9f3cb8"
+storage_version_token = "1797441479688239"
+content_type = "image/png"

@@ -92,7 +92,7 @@ function installmentHorizon(date: string) {
   return `${localizedMonths} شهرًا متبقيًا`;
 }
 
-function MoneyInput({ label, value, onChange, testId, required = true, withSteppers = true }: { label: string; value: string; onChange: (value: string) => void; testId: string; required?: boolean; withSteppers?: boolean }) {
+function MoneyInput({ label, value, onChange, testId, required = true, withSteppers = true, groupControls = false }: { label: string; value: string; onChange: (value: string) => void; testId: string; required?: boolean; withSteppers?: boolean; groupControls?: boolean }) {
   function adjustByFils(amount: number) {
     const currentFils = parseKwdToFils(value) ?? 0;
     const nextFils = Math.max(0, currentFils + amount);
@@ -102,10 +102,21 @@ function MoneyInput({ label, value, onChange, testId, required = true, withStepp
   return <div className="field money-field">
     <label htmlFor={testId}>{label}</label>
     <div className={`money-input${withSteppers ? ' has-stepper' : ''}`}>
-      {withSteppers && <button type="button" className="money-stepper-button" aria-label={`تقليل ${label} بمقدار 1.000 د.ك`} onClick={() => adjustByFils(-FILS_PER_KWD)} data-testid={`${testId}-decrement`}>−</button>}
-      <input id={testId} inputMode="decimal" type="number" min="0" step="0.001" value={value} onChange={(event) => onChange(event.target.value)} required={required} data-testid={testId} />
-      {withSteppers && <button type="button" className="money-stepper-button" aria-label={`زيادة ${label} بمقدار 1.000 د.ك`} onClick={() => adjustByFils(FILS_PER_KWD)} data-testid={`${testId}-increment`}>+</button>}
-      <b>د.ك</b>
+      {groupControls ? <>
+        <div className="money-value-group">
+          <input id={testId} inputMode="decimal" type="number" min="0" step="0.001" value={value} onChange={(event) => onChange(event.target.value)} required={required} data-testid={testId} />
+          <b>د.ك</b>
+        </div>
+        {withSteppers && <div className="money-stepper-group">
+          <button type="button" className="money-stepper-button" aria-label={`زيادة ${label} بمقدار 1.000 د.ك`} onClick={() => adjustByFils(FILS_PER_KWD)} data-testid={`${testId}-increment`}>+</button>
+          <button type="button" className="money-stepper-button" aria-label={`تقليل ${label} بمقدار 1.000 د.ك`} onClick={() => adjustByFils(-FILS_PER_KWD)} data-testid={`${testId}-decrement`}>−</button>
+        </div>}
+      </> : <>
+        {withSteppers && <button type="button" className="money-stepper-button" aria-label={`تقليل ${label} بمقدار 1.000 د.ك`} onClick={() => adjustByFils(-FILS_PER_KWD)} data-testid={`${testId}-decrement`}>−</button>}
+        <input id={testId} inputMode="decimal" type="number" min="0" step="0.001" value={value} onChange={(event) => onChange(event.target.value)} required={required} data-testid={testId} />
+        {withSteppers && <button type="button" className="money-stepper-button" aria-label={`زيادة ${label} بمقدار 1.000 د.ك`} onClick={() => adjustByFils(FILS_PER_KWD)} data-testid={`${testId}-increment`}>+</button>}
+        <b>د.ك</b>
+      </>}
     </div>
   </div>;
 }
@@ -175,10 +186,10 @@ export function HomePage() {
     </section>}
     {budget.monthlySalaryFils !== null && <Link className="main-cta home-primary-cta" href="/new-installment" data-testid="link-check-new-installment"><span>افحص قسط جديد</span><span className="cta-arrow" aria-hidden="true">←</span></Link>}
     <section className={`workspace-grid home-setup ${budget.monthlySalaryFils === null ? 'step-salary' : budget.expenses.length === 0 ? 'step-expenses' : 'step-commitments'}`} id="budget-inputs">
-      <div className={`panel salary-panel ${budget.monthlySalaryFils === null ? 'is-first-step' : ''}`}><div className="panel-heading"><span className="panel-index">الدخل</span><h2>{budget.monthlySalaryFils === null ? 'ابدأ براتبك' : 'الدخل الشهري'}</h2><p>المبلغ اللي ينزل لك بالشهر بعد الاستقطاعات الثابتة.</p></div>
+      <div className={`panel salary-panel ${budget.monthlySalaryFils === null ? 'is-first-step' : ''}`}><div className="panel-heading"><span className="panel-index">الدخل</span><h2>الدخل الشهري</h2><p>المبلغ اللي ينزل لك بالشهر بعد الاستقطاعات الثابتة.</p></div>
         <form className="inline-form" noValidate onSubmit={saveSalary}>
-          <MoneyInput label="الراتب الشهري" value={salaryText} onChange={(value) => { setSalaryText(value); setSalaryError(''); setSalarySaved(false); }} testId="input-monthly-salary" withSteppers />
-          <button className="button-primary" type="submit" disabled={budget.saving} data-testid="button-save-salary">{budget.monthlySalaryFils === null ? 'حفظ' : 'حفظ الراتب'}</button>
+          <MoneyInput label="الراتب الشهري" value={salaryText} onChange={(value) => { setSalaryText(value); setSalaryError(''); setSalarySaved(false); }} testId="input-monthly-salary" withSteppers groupControls />
+          <button className="button-primary" type="submit" disabled={budget.saving} data-testid="button-save-salary">حفظ الراتب</button>
         </form>
         {salaryError && <p className="form-error" role="alert" data-testid="text-salary-error">{salaryError}</p>}
         {salarySaved && <p className="form-success" role="status" data-testid="status-salary-saved">تم حفظ الراتب في حسابك.</p>}
@@ -186,7 +197,7 @@ export function HomePage() {
       {budget.monthlySalaryFils !== null && <div className="panel expenses-panel"><div className="panel-heading"><span className="panel-index">المصاريف</span><h2>مصاريفك الأساسية</h2><p>أضف المصاريف الشهرية الضرورية واحسبها ضمن الصورة.</p></div>
         <form className="expense-form" onSubmit={saveExpense}>
           <label className="field expense-name-field"><span>اسم المصروف</span><input value={expenseName} onChange={(event) => { setExpenseName(event.target.value); setExpenseError(''); setExpenseSaved(false); }} placeholder="مثال: السكن" data-testid="input-expense-name" /></label>
-          <MoneyInput label="المبلغ الشهري" value={expenseAmount} onChange={(value) => { setExpenseAmount(value); setExpenseError(''); setExpenseSaved(false); }} testId="input-expense-amount" withSteppers />
+          <MoneyInput label="المبلغ الشهري" value={expenseAmount} onChange={(value) => { setExpenseAmount(value); setExpenseError(''); setExpenseSaved(false); }} testId="input-expense-amount" withSteppers groupControls />
           <button className="button-primary" type="submit" disabled={budget.saving} data-testid="button-save-expense">{editing ? 'حفظ التعديل' : 'إضافة مصروف'}</button>
           {editing && <button className="button-quiet" type="button" onClick={() => { setEditing(null); setExpenseName(''); setExpenseAmount(''); }} data-testid="button-cancel-expense">إلغاء</button>}
         </form>
