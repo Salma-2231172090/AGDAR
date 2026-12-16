@@ -13,7 +13,13 @@ import {
 } from './model';
 import { formatWesternDate, formatWesternNumber, toWesternDigits } from '../numberFormat';
 import { translate } from '../preferences/translations';
-import { formatDmyDate, parseDmyDate } from './dateDisplay';
+import {
+  formatDmyDate,
+  formatDmyInput,
+  isoDateToLocalDate,
+  localDateToIsoDate,
+  parseDmyDate,
+} from './dateDisplay';
 
 const installment = (
   id: string,
@@ -84,6 +90,22 @@ test('DD/MM/YYYY display preserves the stored ISO date and rejects invalid dates
   assert.equal(parseDmyDate('١٦/١٢/٢٠٢٦'), '2026-12-16');
   assert.equal(parseDmyDate('31/02/2026'), '');
   assert.equal(parseDmyDate('16/13/2026'), '');
+});
+
+test('date input accepts digits only and inserts DD/MM/YYYY separators', () => {
+  assert.equal(formatDmyInput('16122026'), '16/12/2026');
+  assert.equal(formatDmyInput('١٦١٢٢٠٢٦'), '16/12/2026');
+  assert.equal(formatDmyInput('16/12/2026'), '16/12/2026');
+  assert.equal(formatDmyInput('1612'), '16/12');
+  assert.equal(formatDmyInput('161220261234'), '16/12/2026');
+});
+
+test('calendar date conversion keeps the stored ISO date timezone-safe', () => {
+  const selected = isoDateToLocalDate('2026-12-16');
+  assert.ok(selected instanceof Date);
+  assert.equal(localDateToIsoDate(selected), '2026-12-16');
+  assert.equal(localDateToIsoDate(isoDateToLocalDate('0099-01-02')!), '0099-01-02');
+  assert.equal(isoDateToLocalDate('2026-02-31'), undefined);
 });
 
 test('includes an installment in its final payment month only', () => {

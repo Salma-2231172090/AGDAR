@@ -356,7 +356,15 @@
 .final-date-input { display: block; width: 100%; max-width: 100%; min-width: 0; padding-inline: 44px 10px !important; direction: ltr; text-align: left; }
 .final-date-picker-button { position: absolute; left: 7px; top: 50%; z-index: 1; display: grid; width: 34px; height: 34px; place-items: center; padding: 0; transform: translateY(-50%); border: 0; border-radius: 6px; color: #536B75; background: transparent; cursor: pointer; }
 .final-date-picker-button:hover { color: var(--teal); background: #EAF4F2; }
-.final-date-picker-source { position: absolute; left: 8px; top: 50%; width: 32px; height: 32px; opacity: 0; pointer-events: none; }
+.final-date-picker-button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.final-date-calendar-popover { width: min(320px, calc(100vw - 24px)); max-width: calc(100vw - 24px); padding: 8px; z-index: 60; }
+.final-date-calendar { width: 100%; --cell-size: clamp(2rem, 9vw, 2.45rem); }
+.final-date-calendar [data-slot="calendar"] { width: 100%; }
+.final-date-calendar .rdp-dropdowns { max-width: 100%; }
+.final-date-calendar select { min-height: 34px; color: var(--popover-foreground); background-color: var(--popover); }
+.dark .final-date-picker-button { color: #C3D4D5; }
+.dark .final-date-picker-button:hover { color: #8BE0D5; background: #243A3E; }
+.dark .final-date-input:focus { background: #172A32; }
 .field-hint { white-space: normal; }
 .button-primary, .button-quiet { min-height: 48px; }
 .button-quiet { background: transparent; border-color: #9BAEB4; color: var(--ink); }
