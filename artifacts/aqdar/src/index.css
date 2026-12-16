@@ -610,3 +610,92 @@
   .mobile-nav-link { font-size: 10px; }
   .home-marketing .intro-inner h2 { font-size: 20px; }
 }
+
+/* High-contrast financial inputs */
+.panel:has(.money-field) { background: #F7F8F6; }
+.home-setup .expense-form { grid-template-columns: minmax(0, 1fr); }
+.home-setup .expense-form > button { grid-column: auto; }
+.money-field, .expense-name-field { gap: 8px; }
+.money-field > label, .expense-name-field > span {
+  color: #15364A;
+  font-size: 14px;
+  font-weight: 700;
+}
+.money-field .money-input, .expense-name-field input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 56px;
+  min-height: 56px;
+  border: 1.5px solid #8FA3AD;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #15364A;
+  box-shadow: 0 1px 2px rgba(21, 54, 74, 0.08);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.money-field .money-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 7px;
+}
+.money-field .money-input input {
+  box-sizing: border-box;
+  width: 0;
+  height: 44px;
+  min-height: 0;
+  flex: 1 1 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #15364A;
+  font: 700 22px/1.2 var(--app-font-sans);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.money-field .money-input input:focus {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.money-field .money-input > b {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  color: #15364A;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.money-field .money-input:focus-within, .expense-name-field input:focus {
+  border: 2px solid #249B91;
+  outline: 0;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 4px rgba(36, 155, 145, 0.18);
+}
+.expense-name-field input {
+  padding: 0 14px;
+  font: 600 18px/1.3 var(--app-font-sans);
+}
+.expense-name-field input::placeholder { color: #7A8B95; opacity: 1; }
+.money-stepper-button {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  padding: 0;
+  border: 1.5px solid #249B91;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: #249B91;
+  font: 700 22px/1 var(--app-font-sans);
+  cursor: pointer;
+}
+.money-stepper-button:hover { background: #E3F2EF; }
+.money-stepper-button:focus-visible { outline: 2px solid #249B91; outline-offset: 2px; }
