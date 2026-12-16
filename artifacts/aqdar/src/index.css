@@ -352,7 +352,11 @@
 .money-input { gap: 10px; padding-inline: 13px; overflow: hidden; }
 .money-input input { height: 48px; min-height: 48px; width: 0; flex: 1 1 auto; padding-inline: 0; }
 .money-input b { flex: 0 0 auto; padding-inline-start: 10px; border-inline-start: 1px solid #E0E8E9; color: #536B75; }
-.final-date-input { display: block; width: 100%; max-width: 100%; min-width: 0; padding-inline: 10px !important; direction: ltr; text-align: right; }
+.final-date-control { position: relative; width: 100%; min-width: 0; }
+.final-date-input { display: block; width: 100%; max-width: 100%; min-width: 0; padding-inline: 44px 10px !important; direction: ltr; text-align: left; }
+.final-date-picker-button { position: absolute; left: 7px; top: 50%; z-index: 1; display: grid; width: 34px; height: 34px; place-items: center; padding: 0; transform: translateY(-50%); border: 0; border-radius: 6px; color: #536B75; background: transparent; cursor: pointer; }
+.final-date-picker-button:hover { color: var(--teal); background: #EAF4F2; }
+.final-date-picker-source { position: absolute; left: 8px; top: 50%; width: 32px; height: 32px; opacity: 0; pointer-events: none; }
 .field-hint { white-space: normal; }
 .button-primary, .button-quiet { min-height: 48px; }
 .button-quiet { background: transparent; border-color: #9BAEB4; color: var(--ink); }

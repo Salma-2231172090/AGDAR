@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
+import { CalendarDays } from 'lucide-react';
 import { assessNewInstallment, calculateMonthlyForecast, formatKwd, formatPercent, parseKwdToFils, FILS_PER_KWD, totalMonthlyExpenses, activeInstallmentsForMonth, currentMonthKey, RATING_BANDS, type RatingBand, type CurrentInstallment, type Expense, type InstallmentKind, type InstallmentOption } from '@/features/budget/model';
+import { formatDmyDate, parseDmyDate } from '@/features/budget/dateDisplay';
 import { useBudgetSession } from '@/features/budget/BudgetSession';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useLocale } from '@/features/preferences/LocaleProvider';
@@ -233,9 +235,33 @@ export function InstallmentsPage() {
   const { locale, t } = useLocale();
   const [editing, setEditing] = useState<CurrentInstallment | null>(null);
   const [name, setName] = useState(''); const [kind, setKind] = useState<InstallmentKind>('personal-finance');
-  const [amount, setAmount] = useState(''); const [date, setDate] = useState(''); const [error, setError] = useState('');
+  const [amount, setAmount] = useState(''); const [date, setDate] = useState(''); const [dateText, setDateText] = useState(''); const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const [deleteInstallmentId, setDeleteInstallmentId] = useState<string | null>(null);
+  const datePickerRef = useRef<HTMLInputElement>(null);
+  function updateDate(value: string) {
+    setDate(value);
+    setDateText(formatDmyDate(value));
+    setError('');
+    setSaved(false);
+  }
+  function updateDateText(value: string) {
+    const normalized = toWesternDigits(value).replace(/[^\d/]/g, '').slice(0, 10);
+    setDateText(normalized);
+    setDate(parseDmyDate(normalized));
+    setError('');
+    setSaved(false);
+  }
+  function openDatePicker() {
+    const picker = datePickerRef.current;
+    if (!picker) return;
+    try {
+      if (typeof picker.showPicker === 'function') picker.showPicker();
+      else picker.click();
+    } catch {
+      picker.click();
+    }
+  }
   async function submit(event: FormEvent) {
     event.preventDefault(); const fils = parseKwdToFils(amount);
     if (!name.trim() || fils === null || fils <= 0 || !date) { setError(t('أكمل الاسم، وأدخل مبلغًا أكبر من صفر وتاريخ الدفعة الأخيرة.')); setSaved(false); return; }
@@ -246,10 +272,10 @@ export function InstallmentsPage() {
       setSaved(false);
       return;
     }
-    setName(''); setKind('personal-finance'); setAmount(''); setDate(''); setEditing(null); setError('');
+    setName(''); setKind('personal-finance'); setAmount(''); setDate(''); setDateText(''); setEditing(null); setError('');
     setSaved(true);
   }
-  function beginEdit(item: CurrentInstallment) { setEditing(item); setSaved(false); setName(item.name); setKind(item.kind); setAmount(String(item.monthlyAmountFils / 1000)); setDate(item.finalPaymentDate); }
+  function beginEdit(item: CurrentInstallment) { setEditing(item); setSaved(false); setName(item.name); setKind(item.kind); setAmount(String(item.monthlyAmountFils / 1000)); setDate(item.finalPaymentDate); setDateText(formatDmyDate(item.finalPaymentDate)); }
   return <Shell title="التزاماتك، شهر بشهر." kicker="الأقساط والالتزامات">
     <div className="workspace-grid installments-layout">
       <section className="panel"><div className="panel-heading"><span className="panel-index">{t('التزامات حالية · د.ك').replace('د.ك', locale === 'en' ? 'KWD' : 'د.ك')}</span><h2>{t('أضف التزامًا قائمًا')}</h2><p>{t('تاريخ آخر دفعة مهم؛ بعد شهر انتهائه لن يدخل في التوقعات.')}</p></div>
@@ -257,14 +283,18 @@ export function InstallmentsPage() {
           <label className="field"><span>{t('اسم الالتزام')}</span><input value={toWesternDigits(name)} onChange={(e) => { setName(e.target.value); setError(''); setSaved(false); }} placeholder={t('مثال: تمويل السيارة')} data-testid="input-installment-name" required /></label>
           <label className="field"><span>{t('نوع الالتزام')}</span><select value={kind} onChange={(e) => { setKind(e.target.value as InstallmentKind); setSaved(false); }} data-testid="select-installment-kind">{Object.entries(kindLabels).map(([value, label]) => <option value={value} key={value}>{t(label)}</option>)}</select></label>
           <MoneyInput label="المبلغ الشهري" value={amount} onChange={(value) => { setAmount(value); setError(''); setSaved(false); }} testId="input-installment-amount" />
-          <label className="field"><span>{t('تاريخ الدفعة الأخيرة')}</span><input className="final-date-input" type="date" lang="en-GB" dir="ltr" value={date} onChange={(e) => { setDate(e.target.value); setError(''); setSaved(false); }} data-testid="input-installment-final-date" required /><small className="field-hint">{t('اختر التاريخ من التقويم. يستمر احتساب القسط حتى شهر هذا التاريخ.')}</small></label>
+          <div className="field"><label htmlFor="input-installment-final-date">{t('تاريخ الدفعة الأخيرة')}</label><div className="final-date-control">
+            <input className="final-date-input" type="text" lang="en-GB" dir="ltr" inputMode="numeric" autoComplete="off" placeholder="DD/MM/YYYY" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" value={dateText} onChange={(event) => updateDateText(event.target.value)} data-testid="input-installment-final-date" required />
+            <button className="final-date-picker-button" type="button" aria-label={t('فتح التقويم')} title={t('فتح التقويم')} onClick={openDatePicker} data-testid="button-open-final-date-picker"><CalendarDays size={18} aria-hidden="true" /></button>
+            <input ref={datePickerRef} className="final-date-picker-source" type="date" lang="en-GB" dir="ltr" value={date} onChange={(event) => updateDate(event.target.value)} aria-hidden="true" tabIndex={-1} data-testid="input-installment-final-date-picker" />
+          </div><small className="field-hint">{t('اختر التاريخ من التقويم. يستمر احتساب القسط حتى شهر هذا التاريخ.')}</small></div>
           {error && <p className="form-error" role="alert" data-testid="text-installment-error">{error}</p>}
-          <div className="form-actions"><button type="submit" className="button-primary" disabled={budget.saving} data-testid="button-save-installment">{editing ? t('حفظ التعديل') : t('إضافة الالتزام')}</button>{editing && <button type="button" className="button-quiet" onClick={() => { setEditing(null); setName(''); setAmount(''); setDate(''); setSaved(false); }} data-testid="button-cancel-installment">{t('إلغاء')}</button>}</div>
+          <div className="form-actions"><button type="submit" className="button-primary" disabled={budget.saving} data-testid="button-save-installment">{editing ? t('حفظ التعديل') : t('إضافة الالتزام')}</button>{editing && <button type="button" className="button-quiet" onClick={() => { setEditing(null); setName(''); setAmount(''); setDate(''); setDateText(''); setSaved(false); }} data-testid="button-cancel-installment">{t('إلغاء')}</button>}</div>
             {saved && <p className="form-success" role="status" data-testid="status-installment-saved">{t('تم حفظ الالتزام في حسابك.')}</p>}
         </form>
       </section>
       <section className="panel list-panel"><div className="panel-heading"><span className="panel-index">{toWesternDigits(String(budget.installments.length).padStart(2, '0'))} {t('التزامات')}</span><h2>{t('التزاماتك الحالية')}</h2><p>{t('الدفعة الشهرية مستمرة حتى شهر تاريخ الدفعة الأخيرة.')}</p></div>
-            {budget.installments.length === 0 ? <div className="empty-state"><span className="empty-mark" aria-hidden="true">＋</span><p>{t('ما عندك التزامات مضافة.')}</p></div> : <div className="item-list">{budget.installments.map((item) => <div className="item-entry installment-entry" key={item.id}><article className="list-row commitment-row" data-testid={`row-installment-${item.id}`}><div><strong>{toWesternDigits(item.name)}</strong><span>{t(kindLabels[item.kind])} · {installmentHorizon(item.finalPaymentDate, locale)} · {t('آخر دفعة')} {formatWesternDate(new Date(`${item.finalPaymentDate}T00:00:00`), locale, { day: 'numeric', month: 'short', year: 'numeric' })}</span></div><div className="row-amount"><Money fils={item.monthlyAmountFils} /><div className="row-actions"><button className="text-button" onClick={() => beginEdit(item)} type="button" data-testid={`button-edit-installment-${item.id}`}>{t('تعديل')}</button><button className="text-button danger-text" onClick={() => setDeleteInstallmentId(item.id)} type="button" data-testid={`button-remove-installment-${item.id}`}>{t('إزالة')}</button></div></div></article>{deleteInstallmentId === item.id && <InlineDeleteConfirmation label={item.name} confirmTestId={`button-confirm-remove-installment-${item.id}`} cancelTestId={`button-cancel-remove-installment-${item.id}`} onConfirm={async () => { try { await budget.removeInstallment(item.id); setDeleteInstallmentId(null); setSaved(false); if (editing?.id === item.id) { setEditing(null); setName(''); setAmount(''); setDate(''); } } catch { setError(t('تعذر إزالة الالتزام من الحساب. حاول مرة أخرى.')); } }} onCancel={() => setDeleteInstallmentId(null)} />}</div>)}</div>}
+            {budget.installments.length === 0 ? <div className="empty-state"><span className="empty-mark" aria-hidden="true">＋</span><p>{t('ما عندك التزامات مضافة.')}</p></div> : <div className="item-list">{budget.installments.map((item) => <div className="item-entry installment-entry" key={item.id}><article className="list-row commitment-row" data-testid={`row-installment-${item.id}`}><div><strong>{toWesternDigits(item.name)}</strong><span>{t(kindLabels[item.kind])} · {installmentHorizon(item.finalPaymentDate, locale)} · {t('آخر دفعة')} {formatWesternDate(new Date(`${item.finalPaymentDate}T00:00:00`), locale, { day: 'numeric', month: 'short', year: 'numeric' })}</span></div><div className="row-amount"><Money fils={item.monthlyAmountFils} /><div className="row-actions"><button className="text-button" onClick={() => beginEdit(item)} type="button" data-testid={`button-edit-installment-${item.id}`}>{t('تعديل')}</button><button className="text-button danger-text" onClick={() => setDeleteInstallmentId(item.id)} type="button" data-testid={`button-remove-installment-${item.id}`}>{t('إزالة')}</button></div></div></article>{deleteInstallmentId === item.id && <InlineDeleteConfirmation label={item.name} confirmTestId={`button-confirm-remove-installment-${item.id}`} cancelTestId={`button-cancel-remove-installment-${item.id}`} onConfirm={async () => { try { await budget.removeInstallment(item.id); setDeleteInstallmentId(null); setSaved(false); if (editing?.id === item.id) { setEditing(null); setName(''); setAmount(''); setDate(''); setDateText(''); } } catch { setError(t('تعذر إزالة الالتزام من الحساب. حاول مرة أخرى.')); } }} onCancel={() => setDeleteInstallmentId(null)} />}</div>)}</div>}
       </section>
     </div>
   </Shell>;

@@ -13,6 +13,7 @@ import {
 } from './model';
 import { formatWesternDate, formatWesternNumber, toWesternDigits } from '../numberFormat';
 import { translate } from '../preferences/translations';
+import { formatDmyDate, parseDmyDate } from './dateDisplay';
 
 const installment = (
   id: string,
@@ -75,6 +76,14 @@ test('Western digits remain unchanged across Arabic/English and light/dark prefe
       assert.doesNotMatch(`${theme}:${amount}:${date}:25%`, /[٠-٩۰-۹]/);
     }
   }
+});
+
+test('DD/MM/YYYY display preserves the stored ISO date and rejects invalid dates', () => {
+  assert.equal(formatDmyDate('2026-12-16'), '16/12/2026');
+  assert.equal(parseDmyDate('16/12/2026'), '2026-12-16');
+  assert.equal(parseDmyDate('١٦/١٢/٢٠٢٦'), '2026-12-16');
+  assert.equal(parseDmyDate('31/02/2026'), '');
+  assert.equal(parseDmyDate('16/13/2026'), '');
 });
 
 test('includes an installment in its final payment month only', () => {

@@ -336,6 +336,7 @@ const en: Record<string, string> = {
   '404 Page Not Found': '404 Page Not Found',
   'Did you forget to add the page to the router?': 'This page could not be found.',
   'عملة الدينار الكويتي': 'Kuwaiti dinar',
+  'فتح التقويم': 'Open calendar',
 };
 
 export function translate(source: string, locale: Locale): string {
